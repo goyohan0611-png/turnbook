@@ -16,22 +16,6 @@
 
 </div>
 
-<details>
-<summary>초기 MCP 회상 데모 보기</summary>
-
-<p align="center"><a href="https://raw.githubusercontent.com/goyohan0611-png/turnbook/4534fe270ab1c78adefa301a8542e8984f7afa99/demo/demo.gif"><img src="https://raw.githubusercontent.com/goyohan0611-png/turnbook/4534fe270ab1c78adefa301a8542e8984f7afa99/demo/demo.gif" alt="초기 터미널 데모. 임시 저장소에 합성 대화를 수집한 뒤 새 MCP 세션에서 결정과 출처를 찾는다." width="760"></a></p>
-
-당시 스크립트가 임시 저장소에서 합성 대화를 수집하고, 새 MCP 세션에서 `brain_context`를 호출한 결과를 녹화했다. [당시 데모 코드](https://github.com/goyohan0611-png/turnbook/blob/4534fe270ab1c78adefa301a8542e8984f7afa99/demo/record_demo.py)
-
-</details>
-
-<details>
-<summary>초기 3D 기억 뷰어 녹화 보기</summary>
-
-<p align="center"><a href="https://raw.githubusercontent.com/goyohan0611-png/turnbook/4211ae2d7296d35924d5260f51cf18630b560d48/demo/brain.gif"><img src="https://raw.githubusercontent.com/goyohan0611-png/turnbook/4211ae2d7296d35924d5260f51cf18630b560d48/demo/brain.gif" alt="초기 3D 기억 뷰어의 실제 작동 영상. 연결된 대화가 주제별로 색이 다른 군집을 이룬다." width="760"></a></p>
-
-</details>
-
 ## 어떻게 동작하나
 
 1. 백그라운드 수집기가 지원하는 코딩 도구의 로컬 대화 기록에서 새 메시지를 읽고, 시간과 프로젝트 범위를 붙여 SQLite에 기록한다.
