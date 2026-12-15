@@ -635,8 +635,13 @@ def gather(database, query, *, scopes=None, as_of, knowledge_cutoff=None, limit=
             rankings = [inside, [t for t in words if span[0] <= t["happened_at"] < span[1]],
                         *rankings]
         # with a date window the window's own lists lead (fusion); otherwise the learned order
-        turns = fuse(*rankings, limit=limit) if span else rerank(query, meaning, words,
-                                                                 limit=limit)
+        if span:
+            turns = fuse(*rankings, limit=limit)
+        else:
+            from turnbook.librarian import TOP, reorder
+
+            turns = rerank(query, meaning, words, limit=max(limit, TOP))
+            turns = reorder(query, turns)[:limit]
         if about_assistant:
             # "How many mummies were in the one-shot you wrote?" needs the whole answer, not a
             # 500-character piece of it: the assistant's answers run 1,000-4,000 characters and

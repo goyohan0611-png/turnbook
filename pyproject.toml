@@ -33,6 +33,9 @@ dependencies = [
     "platformdirs",          # where the hub's Postgres programs are kept (fetched once)
 ]
 
+[project.optional-dependencies]
+librarian = ["sentencepiece>=0.2"]
+
 [project.urls]
 Homepage = "https://github.com/goyohan0611-png/turnbook"
 Issues = "https://github.com/goyohan0611-png/turnbook/issues"
