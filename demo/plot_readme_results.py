@@ -3,17 +3,13 @@
 Run: python demo/plot_readme_results.py "C:/Windows/Fonts/malgun.ttf"
 """
 
-import argparse
 from pathlib import Path
+import argparse
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
-
+import matplotlib.pyplot as plt
 
 # Published aggregate values. Source links appear beside each figure in README.md.
 MODELS = ("다국어 MPNet INT8", "E5-small ONNX", "EmbeddingGemma Q4")
@@ -137,10 +133,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("font", type=Path, help="path to a font with Korean glyphs")
     args = parser.parse_args()
+    plt.switch_backend("Agg")
     font_manager.fontManager.addfont(args.font)
-    plt.rcParams.update(
-        {"font.family": font_manager.FontProperties(fname=args.font).get_name(), "text.color": "#132844"}
-    )
+    font_family = font_manager.FontProperties(fname=args.font).get_name()
+    plt.rcParams.update({"font.family": font_family, "text.color": "#132844"})
 
     make_figure(
         "embedding-locomo.png",
@@ -151,7 +147,10 @@ def main():
         MODELS,
     )
     embedding_panels = tuple(
-        (metric, tuple((model, (value,)) for model, value in zip(EMBEDDING_MODELS, values, strict=True)))
+        (
+            metric,
+            tuple((model, (value,)) for model, value in zip(EMBEDDING_MODELS, values, strict=True)),
+        )
         for metric, values in EMBEDDING
     )
     make_figure(
