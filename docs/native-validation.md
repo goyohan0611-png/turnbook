@@ -25,6 +25,8 @@
 - macOS의 `/var`와 `/private/var`, Windows의 긴 경로와 8.3 경로는 같은 PostgreSQL 프로그램으로 판정하도록 실제 경로를 비교한다. 문자열만 비교하면 열린 다른 클라이언트를 끊는 불필요한 재시작이 생겼다.
 - Windows CI의 initdb는 권한을 낮춰 실행한다. 사용자 전용 ACL을 가진 mkdtemp 앱 프로필에서 runtime DLL을 읽지 못하므로 합성 테스트 프로필만 임시 부모 폴더의 권한을 상속하게 했다. 제품 프로필 권한을 완화한 변경은 아니다.
 - 반복 검증 중 PostgreSQL 다운로드 mirror가 HTTP 429를 반환했다. 제한된 재시도·Retry-After 처리, CI의 runtime cache와 동시 실행 상한으로 같은 고정 파일의 반복 다운로드를 줄였다. 해시 검사는 유지한다.
+- native hook은 인증과 응답 전체에 실제 경과 시간 상한을 적용한다. Windows 소켓 timeout의 지연으로 3초 설정이 약 4.09초에 끝난 CI 사례를 수정했고, 원래 4초 이내 검사는 완화하지 않았다. 로컬 front/service 비교 19개와 core 테스트 8개, 수정 후 Python 없는 전체 인수를 다시 통과했다.
+- 배포 바이너리와 향후 플랫폼 wheel에는 Cargo 의존성의 실제 license/notice 텍스트를 함께 묶는다. registry archive에 root license가 빠진 RustPython·UNIC은 `.cargo_vcs_info`의 commit과 일치하는 공개 upstream 고지를 포함했다. 로컬 GNU target의 bundled feature 해석에서 173개 의존성 버전의 고지를 수집했고, 생성 index에는 머신 경로를 기록하지 않는다. wheel에 binary·manifest·SQL·의존성 고지가 포함되는지도 별도 빌드로 확인했다.
 
 ## 제한과 공개 검토
 

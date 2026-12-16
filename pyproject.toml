@@ -69,7 +69,7 @@ py-modules = ["graph_mind_mcp_server", "automatic_capture_cli"]
 [tool.setuptools.package-data]
 turnbook = ["opencode_plugin.js", "librarian_units.sql", "librarian_shelving.sql",
             "librarian_manifest.json", # resources
-            "bin/*"]                # the native fronts (docs/design/rust.md), per platform wheel
+            "bin/*", "bin/third-party-licenses/*", "bin/third-party-licenses/*/*"]
 
 [tool.ruff]
 line-length = 100

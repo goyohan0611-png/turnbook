@@ -27,6 +27,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }},${{ matrix.core }}
@@ -43,6 +46,7 @@ jobs:
           (cd native/core && cargo build --release --features bundled --bin turnbook-brain --bin turnbook-hub --bin turnbook-install --bin turnbook-uninstall --bin turnbook-view --target ${{ matrix.core }} -j1)
           cp native/core/target/${{ matrix.core }}/release/turnbook-brain* native/core/target/${{ matrix.core }}/release/turnbook-hub* native/core/target/${{ matrix.core }}/release/turnbook-install* native/core/target/${{ matrix.core }}/release/turnbook-uninstall* native/core/target/${{ matrix.core }}/release/turnbook-view* dist-bin/
           rm -f dist-bin/*.d dist-bin/*.pdb
+          python scripts/collect_native_licenses.py dist-bin/third-party-licenses
           echo "${{ matrix.tag }}" > dist-bin/TAG
       - uses: actions/upload-artifact@v4
         with:
@@ -78,6 +82,7 @@ jobs:
           for dir in bins/bin-*; do
             rm -rf src/turnbook/bin build && mkdir -p src/turnbook/bin
             cp "$dir"/turnbook-* src/turnbook/bin/ && chmod +x src/turnbook/bin/*
+            cp -R "$dir"/third-party-licenses src/turnbook/bin/
             python -m build --wheel --outdir "wheel-$(basename $dir)"
             python -m wheel tags --python-tag py3 --abi-tag none --platform-tag "$(cat $dir/TAG)" --remove "wheel-$(basename $dir)"/*.whl
             mv "wheel-$(basename $dir)"/*.whl dist/

@@ -1,0 +1,17 @@
+[
+  {
+    "file": "RustPython-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/RustPython/Parser/8dd2aea26778d8d6917770f8e32bea1b9cdc0ae8/LICENSE",
+    "sha256": "0dfeb72ba967794c4ea067b6e67798aefde4fd4cdb10f1882fe1163d2652434d"
+  },
+  {
+    "file": "UNIC-LICENSE-MIT.txt",
+    "source": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-MIT",
+    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  },
+  {
+    "file": "UNIC-LICENSE-APACHE.txt",
+    "source": "https://raw.githubusercontent.com/open-i18n/rust-unic/5878605364af97a3358368a6eaef02104af2e016/LICENSE-APACHE",
+    "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+  }
+]

@@ -29,6 +29,14 @@ jobs:
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/target
+            native/core/target
+          key: native-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/Cargo.lock', 'native/core/Cargo.lock') }}
       - name: Build
         working-directory: native
         run: cargo build --release --locked && cargo test --release --locked
@@ -53,6 +61,7 @@ jobs:
           cp native/core/target/release/turnbook-brain* native/core/target/release/turnbook-install* native/core/target/release/turnbook-uninstall* native/core/target/release/turnbook-view* native/core/target/release/turnbook-hub* dist-native/
           rm -f dist-native/*.d dist-native/*.pdb
           cp LICENSE NOTICE dist-native/
+          python scripts/collect_native_licenses.py dist-native/third-party-licenses
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.os }}
