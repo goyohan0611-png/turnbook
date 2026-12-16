@@ -1,0 +1,50 @@
+{
+  "model_sha256": "a282128fa064b4726cf2257c1b2ce8d0c97a375b958de4de6ddc6737c460d628",
+  "idle_minutes_default": 10,
+  "idle_minutes_measured": 0.1,
+  "affinity_logical_cores": 4,
+  "before": {
+    "executable_sha256": "d8f9c62f6fa00b2463b9a84c560ac2e7522b0353b5b20651e59c0a0532c49d70",
+    "rss_idle_bytes": 554668032,
+    "rss_during_recall_bytes": 555909120,
+    "rss_after_unload_bytes": 555802624,
+    "rss_after_save_unload_bytes": 657231872,
+    "peak_save_rss_bytes": 657264640,
+    "save_wall_seconds": 131.34299999999348,
+    "save_cpu_seconds": 17.921875,
+    "four_core_average_percent": 3.411273345363074,
+    "original_rows_preserved": 24,
+    "derived_units": 12,
+    "labels": {
+      "newer_value": 65
+    },
+    "lifecycle": [],
+    "first_need_fallback_seconds": null
+  },
+  "after": {
+    "executable_sha256": "007a1ad331ddb4dbfbfd2eb2daad93eb1b7a217e61097b418c6c3bf8a9a6a79e",
+    "rss_idle_bytes": 212832256,
+    "rss_during_recall_bytes": 429686784,
+    "rss_after_unload_bytes": 215261184,
+    "rss_after_save_unload_bytes": 223739904,
+    "peak_save_rss_bytes": 535646208,
+    "save_wall_seconds": 133.75,
+    "save_cpu_seconds": 18.34375,
+    "four_core_average_percent": 3.4287383177570097,
+    "original_rows_preserved": 24,
+    "derived_units": 12,
+    "labels": {
+      "newer_value": 61
+    },
+    "lifecycle": [
+      false,
+      false,
+      true,
+      false
+    ],
+    "first_need_fallback_seconds": 0.01600000000325963
+  },
+  "python_rust_lifecycle_equal": true,
+  "native_recall_float32_bytes_equal": true,
+  "existing_piece_float16_bytes_equal": true
+}

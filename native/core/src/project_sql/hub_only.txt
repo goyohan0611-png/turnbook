@@ -1,0 +1,3 @@
+hub_join(text, text)
+hub_create_project_for(text, text, text, text, text)
+hub_set_member(text, text, text)

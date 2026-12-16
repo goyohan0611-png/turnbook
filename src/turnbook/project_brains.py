@@ -1417,6 +1417,10 @@ def bind_folder(folder_path, project) -> dict:
 def hub_main(argv=None) -> int:
     """turnbook-hub: run a hub on a server or NAS with no AI on it. The operator makes it a
     hub and manages accounts; owners manage their projects from their own AI."""
+    from turnbook import core
+    from turnbook.install import native
+    if core.enabled() and (exe := native("turnbook-hub")) is not None:
+        return subprocess.call([str(exe), *(sys.argv[1:] if argv is None else argv)])
     import argparse
     parser = argparse.ArgumentParser(prog="turnbook-hub", description=hub_main.__doc__)
     commands = parser.add_subparsers(dest="command", required=True)

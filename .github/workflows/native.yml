@@ -1,0 +1,55 @@
+name: native
+
+# The Rust fronts (native/: turnbook-mcp, turnbook-hook) built and checked on every platform the
+# package ships for, against the Python brain service (tests/test_native_*.py).
+on:
+  workflow_dispatch:
+  push:
+    paths: ["native/**", "src/**", "tests/**", "scripts/check_librarian.py",
+            "research/rust_*_check.py", ".github/workflows/native.yml"]
+  pull_request:
+    paths: ["native/**", "src/turnbook/brain_service.py", "tests/test_native_*.py"]
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: native
+        run: cargo build --release --locked && cargo test --release --locked
+      - name: Install Turnbook
+        run: python -m pip install -e .
+      - name: Native front and hook against the brain service
+        working-directory: tests
+        run: python -m unittest test_native_front test_native_hook test_brain_service -v
+      - name: The core (native/core) gives Python's word search and re-ranking
+        shell: bash
+        run: |
+          (cd native/core && cargo build --release --locked --features bundled --bins --examples -j1 && cargo test --release --locked --features bundled -j1)
+          python research/rust_fts_check.py
+          python research/rust_rerank_check.py
+      - name: Public pinned model download and real inference parity
+        run: python scripts/check_librarian.py --native
+      - name: Stage standalone native programs
+        shell: bash
+        run: |
+          mkdir -p dist-native
+          cp native/target/release/turnbook-mcp* native/target/release/turnbook-hook* dist-native/
+          cp native/core/target/release/turnbook-brain* native/core/target/release/turnbook-install* native/core/target/release/turnbook-uninstall* native/core/target/release/turnbook-view* native/core/target/release/turnbook-hub* dist-native/
+          rm -f dist-native/*.d dist-native/*.pdb
+          cp LICENSE NOTICE dist-native/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: dist-native/

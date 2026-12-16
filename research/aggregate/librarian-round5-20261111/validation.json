@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "split_check": {
+    "passed": true,
+    "components": 3431,
+    "exchanges": 11153
+  },
+  "gold_n": 2211,
+  "train_n": 4499,
+  "selection_n": 314,
+  "spotcheck_n": 40,
+  "unique_annotation_plan_n": 6000,
+  "started_calls": 391,
+  "aihub_external_calls": 0,
+  "token_recomputed_sample_n": 80,
+  "dst_positive_train": 139,
+  "non_dst_positive_train": 486,
+  "no_training_performed": true,
+  "dst_eligible_train": 462,
+  "non_dst_eligible_train": 1375,
+  "weights_directory_created": false,
+  "raw_text_included": false,
+  "scripts": {
+    "librarian_round5_data.py": "b76d9112555c23705ade1c3e34fb680f27b8e5802e784ee82d6efa67ce10e1b2",
+    "librarian_round5_dst.py": "8d4378314cab88600ffb94635a7ae52548e4ef21e513b08d19715cfb50988a41",
+    "librarian_round5_report.py": "4bb5a11956e88120422e3b710fc3aeb99f886825a1694c396e676f1cbfea24b2",
+    "librarian_round5_verify.py": "c495af1f88df6fb14cf5ff1223a14f25f622fd04a8ce5fe1d7ac4b6e714139f3",
+    "librarian_round5_language_check.py": "04712280270177f08ccce89b0f08d0f7f13a95d888e825a5f1896f413ec3c44f",
+    "librarian_round5_coding_diagnostic.py": "6535b69a17b42a70241bbec86e316f160ae3e50bcc03dccc9ba7360b41988374"
+  }
+}

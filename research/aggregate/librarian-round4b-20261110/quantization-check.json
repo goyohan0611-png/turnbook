@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "scope": "locked selection_dev only; no full FP32 benchmark",
+  "manifest_sha256": "7014fbbc9b370b153121cee63948b2747050a26a89ec49f5ec37e334c33459da",
+  "train_log_sha256": "9e7756f6d85cee24ade30c7e9fb1e9819a3f8d530ef957c789fc43d480bc9360",
+  "fp32_model_sha256": "a7c36b83f701bc69829a1275b104065c28c8e77f34480c9582302c986cec8f84",
+  "int8_model_sha256": "cfdf06b11e8b522c64f4c40da7b76c6e4d50ba28ac4e4c66eb6dbe0f72eea81d",
+  "selected_checkpoint": "round3/top3/epoch2-step984",
+  "training_pytorch_score": 0.7777511529070518,
+  "fp32_score_delta_from_training": 0.0,
+  "int8_score_delta_from_fp32": -0.11216512711863502,
+  "used_to_reselect_or_retrain": false,
+  "raw_text_included": false,
+  "published": false
+}

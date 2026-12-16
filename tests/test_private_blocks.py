@@ -90,7 +90,8 @@ class PrivateBlockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = (Path(__file__).resolve().parents[1] / "src/turnbook/opencode_plugin.js")
-            code = source.read_text(encoding="utf-8").replace("__PYTHON__", '"unused"')
+            code = (source.read_text(encoding="utf-8").replace("__PYTHON__", '"unused"')
+                    .replace("__HOOK__", "null"))
             code = code.replace("__TRANSCRIPTS__", json.dumps(str(root / "transcripts")))
             module = root / "plugin.mjs"
             module.write_text(code + '\nexport { write };\n', encoding="utf-8")

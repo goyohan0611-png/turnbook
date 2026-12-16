@@ -1,0 +1,1 @@
+ Agent CLIs on this PC: __COMMANDS__. Only when the user asks you to work with one ('Codex랑 같이 해'), start it in the folder for one task: put the objective, files and checks in the prompt (it may not have this memory), keep its default permissions unless the user allows more, then record its result on the board yourself (brain_work). A new run each time; no session to resume.

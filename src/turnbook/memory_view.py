@@ -420,6 +420,16 @@ def build(db_path, out, *, limit=4000, with_text=True, inline_library=True) -> d
 
 
 def main(argv=None):
+    from turnbook import core
+    from turnbook.install import native
+    executable = native("turnbook-view") if core.enabled() else None
+    if executable:
+        import subprocess
+        import sys
+        command = [str(executable), *(sys.argv[1:] if argv is None else argv)]
+        from turnbook.mcp_server import configured_db_path
+        command.extend(["--db", str(configured_db_path())])
+        raise SystemExit(subprocess.call(command))
     from turnbook.mcp_server import configured_db_path
     from turnbook.paths import turnbook_home
     parser = argparse.ArgumentParser(description="Open your memory as a 3D graph.")

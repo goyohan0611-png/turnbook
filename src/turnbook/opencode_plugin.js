@@ -5,14 +5,15 @@
 //    with the user's other agents. Nothing else: no tool calls, no reasoning, except a mark
 //    where brain_forget ran, so the conversation about deleting is not kept either.
 // 2. Before the model answers a message, the memory that bears on it is added to the system
-//    prompt (python -m turnbook.inject), so every model gets the past, not only the ones that
+//    prompt through the installed native hook, so every model gets the past, not only the ones that
 //    think to call brain_context.
 // Any failure is silent: memory must never stand in the way of a message.
-import { appendFileSync, closeSync, fchmodSync, mkdirSync, openSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, fchmodSync, mkdirSync, openSync } from "node:fs";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
 
 const PYTHON = __PYTHON__;
+const HOOK = __HOOK__;              // the native hook (docs/design/rust.md), or null: Python
 const TRANSCRIPTS = __TRANSCRIPTS__;
 const INJECT_TIMEOUT_MS = 5000;     // the Python side stops itself after 3 s
 
@@ -59,6 +60,17 @@ function write(sessionID, record) {
 function recall(text) {
   return new Promise((resolve) => {
     try {
+      const done = (error, stdout) => resolve(error ? "" : String(stdout || ""));
+      if (HOOK && existsSync(HOOK)) { // the native service answers; no Python per message
+        const child = execFile(HOOK, ["opencode", "recall"],
+          { timeout: INJECT_TIMEOUT_MS, windowsHide: true, maxBuffer: 1 << 20 }, done);
+        child.stdin.end(text);
+        return;
+      }
+      if (!PYTHON) {
+        resolve("");
+        return;
+      }
       // -c without the current folder: Python 3.10 ignores PYTHONSAFEPATH
       const child = execFile(PYTHON, ["-c",
         "import sys; sys.path[:] = [p for p in sys.path if p]; " +
@@ -68,7 +80,7 @@ function recall(text) {
           // with every message's memory (its system prompt is rebuilt each time)
           env: { ...process.env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8", PYTHONSAFEPATH: "1",
                  TURNBOOK_RULES: "1" } },
-        (error, stdout) => resolve(error ? "" : String(stdout || "")));
+        done);
       child.stdin.end(text);
     } catch {
       resolve("");

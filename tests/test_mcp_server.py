@@ -130,6 +130,11 @@ class RulesTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("영어로 답해", text)
             self.assertNotIn("공이", text)                   # a fact is not a rule
             self.assertNotIn(mcp_server.RULES, mcp_server.instructions(True))
+            async with Client(build_server(database)) as codex:  # an app without instructions
+                tools = {t.name: t for t in (await codex.list_tools()).tools}
+                self.assertIn("항상 한국어로 답해", tools["brain_work_status"].description)
+                board = await codex.call_tool("brain_work_status", {"workspace": "C:/p"})
+                self.assertIn("항상 한국어로 답해", board.structured_content["user_rules"])
             async with Client(build_server(database)) as codex:   # withdrawn by a plain memory
                 rule = await codex.call_tool("brain_remember", {
                     "content": "커밋 전에 테스트", "memory_type": "rule"})

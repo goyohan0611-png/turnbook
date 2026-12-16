@@ -1253,7 +1253,7 @@ def devices(shared) -> list[str]:
     return sorted(p.stem for p in (Path(shared) / "log").glob("*.jsonl"))
 
 
-def _new_lines(db: sqlite3.Connection, shared) -> tuple[list[str], list[tuple], bool]:
+def _new_lines_python(db: sqlite3.Connection, shared) -> tuple[list[str], list[tuple], bool]:
     """Complete lines added to any device's log since this machine last read it, at most a
     batch of them; the cursors to save once they are imported (saved before, a crash in
     between skipped them for good); and whether more is waiting."""
@@ -1313,6 +1313,15 @@ def _new_lines(db: sqlite3.Connection, shared) -> tuple[list[str], list[tuple], 
                                     complete.decode("utf-8", "replace").splitlines()
                                     if line.strip()) if line is not None]
     return lines, cursors, more
+
+
+def _new_lines(db: sqlite3.Connection, shared) -> tuple[list[str], list[tuple], bool]:
+    """Use the bound core's read-only plan, with the original folder reader as fallback."""
+    import sys
+
+    from turnbook.sharing_folder import dispatched_new_lines
+
+    return dispatched_new_lines(db, shared, sys.modules[__name__])
 
 
 def sync(shared: Path, index: Path) -> dict:

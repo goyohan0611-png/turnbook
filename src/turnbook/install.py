@@ -39,6 +39,33 @@ def module(name):
 
 
 SERVER = module("turnbook.mcp_server")
+
+
+def native(name: str):
+    """A native front (docs/design/rust.md) shipped with the package (turnbook/bin/), or in
+    TURNBOOK_NATIVE_DIR (a checkout's own build); None: the Python one, as before."""
+    exe = name + (".exe" if os.name == "nt" else "")
+    for folder in (os.environ.get("TURNBOOK_NATIVE_DIR"), HERE / "bin"):
+        if folder and (Path(folder) / exe).is_file():
+            return Path(folder) / exe
+    return None
+
+
+def server_command() -> list[str]:
+    """What an app runs for the memory server: the native front (answers at once; the Python
+    one took ~7 s and Codex began without its tools), else Python."""
+    exe = native("turnbook-mcp")
+    return [str(exe)] if exe else [sys.executable, *SERVER]
+
+
+def server_env(env: dict) -> dict:
+    """Keep the optional Python fallback and selected home for installed fronts."""
+    if not native("turnbook-mcp"):
+        return env
+    selected = {**env, "TURNBOOK_PYTHON": sys.executable}
+    if os.environ.get("TURNBOOK_HOME"):
+        selected["TURNBOOK_HOME"] = os.environ["TURNBOOK_HOME"]
+    return selected
 CAPTURE = ["-m", "turnbook.capture_cli", "run"]
 NAME = "turnbook"
 OLD_NAMES = ("graph-mind-memory",)        # the server's name in apps' configs before 0.11
@@ -48,6 +75,13 @@ ENV = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PYTHONSAFEPATH": "1"}
 # apps whose transcripts the capture service reads: every turn is saved without the model,
 # so the model need not spend a tool call on brain_remember for ordinary chat
 CAPTURED = {**ENV, "TURNBOOK_CAPTURED": "1"}
+
+
+def hook_env() -> dict:
+    selected = dict(ENV)
+    if os.environ.get("TURNBOOK_HOME"):
+        selected["TURNBOOK_HOME"] = os.environ["TURNBOOK_HOME"]
+    return selected
 
 
 # what one app's settings can throw at us (not JSON, an unexpected shape, a file the app holds
@@ -80,7 +114,9 @@ def _json_entry(path: Path, key: str = "mcpServers", env=ENV, **extra) -> None:
         environment.pop("TURNBOOK_CAPTURED", None)
     for old in OLD_NAMES:
         environment = {**servers.pop(old, {}).get("env", {}), **environment}
-    servers[NAME] = {**extra, "command": sys.executable, "args": SERVER, "env": environment}
+    command = server_command()
+    servers[NAME] = {**extra, "command": command[0], "args": command[1:],
+                     "env": server_env(environment)}
     temporary = path.with_suffix(".turnbook.tmp")
     temporary.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(temporary, path)
@@ -89,13 +125,14 @@ def _json_entry(path: Path, key: str = "mcpServers", env=ENV, **extra) -> None:
 def claude_code(home: Path) -> str:
     claude = shutil.which("claude")      # full path: an npm install is claude.CMD, which
     if claude:                           # Windows will not launch by its bare name
-        environment = [flag for key, value in CAPTURED.items() for flag in ("-e", f"{key}={value}")]
+        environment = [flag for key, value in server_env(CAPTURED).items()
+                       for flag in ("-e", f"{key}={value}")]
         try:
             for name in (NAME, *OLD_NAMES):
                 subprocess.run([claude, "mcp", "remove", "-s", "user", name], capture_output=True)
             # the name before -e: the CLI's -e takes every value that follows, the name included
             subprocess.run([claude, "mcp", "add", "-s", "user", NAME, *environment, "--",
-                            sys.executable, *SERVER], check=True, capture_output=True)
+                            *server_command()], check=True, capture_output=True)
             return "Claude Code"
         except (OSError, subprocess.CalledProcessError):
             pass      # Windows refused to launch it (access denied, seen live): write the file
@@ -192,28 +229,34 @@ def _hook_command(agent: str, event: str) -> str:
     """Gemini CLI runs a hook through PowerShell on Windows and sh elsewhere. In PowerShell a
     quoted path is a string, not a command, so it needs the call operator; a profile folder with
     a space ("C:\\Users\\Jane Doe") made the plain quoted form fail without a word."""
-    arguments = [*module("turnbook.hook"), agent, event]
+    exe = native("turnbook-hook")
+    program = str(exe) if exe else sys.executable
+    arguments = [agent, event] if exe else [*module("turnbook.hook"), agent, event]
     if os.name == "nt":                # single quotes: literal in PowerShell, '' escapes one
         rest = " ".join(a if a.replace("-", "").replace(".", "").replace("_", "").isalnum()
                         else "'" + a.replace("'", "''") + "'" for a in arguments)
         # the path single-quoted too: in double quotes PowerShell expands "$Doe" and runs "$()"
-        return "& '" + sys.executable.replace("'", "''") + "' " + rest
-    return f"{shlex.quote(sys.executable)} {shlex.join(arguments)}"
+        return "& '" + program.replace("'", "''") + "' " + rest
+    return f"{shlex.quote(program)} {shlex.join(arguments)}"
 
 
 def _plain_command(agent: str, event: str) -> str:
     """A command line every shell runs the same (cmd, PowerShell, bash): Claude Code's and
     Codex's hooks do not say which shell they use on Windows. No quotes, so no spaces: the
     short 8.3 form of a path that has them."""
-    python = sys.executable
+    exe = native("turnbook-hook")
+    python = str(exe) if exe else sys.executable
     if os.name == "nt" and " " in python:
         import ctypes
         buffer = ctypes.create_unicode_buffer(1024)
-        if ctypes.windll.kernel32.GetShortPathNameW(python, buffer, 1024):
-            python = buffer.value
+        # Keep the leaf name: shortening it to TURNBO~1.EXE hid our ownership marker,
+        # so a second install appended the same hooks instead of replacing them.
+        program = Path(python)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(program.parent), buffer, 1024):
+            python = str(Path(buffer.value) / program.name)
     # -P: not the user's project folder first (PYTHONSAFEPATH; these hooks pass no env).
     # ponytail: 3.10 has no -P, so a turnbook/ in the project could shadow ours there
-    arguments = ["-P"] * (sys.version_info >= (3, 11)) + ["-m", "turnbook.hook"]
+    arguments = [] if exe else ["-P"] * (sys.version_info >= (3, 11)) + ["-m", "turnbook.hook"]
     if os.name == "nt":
         return " ".join([python.replace("\\", "/"), *arguments, agent, event])
     return shlex.join([python, *arguments, agent, event])
@@ -221,13 +264,30 @@ def _plain_command(agent: str, event: str) -> str:
 
 def _ours(entry) -> bool:
     text = json.dumps(entry)
-    return "turnbook.hook" in text or "graph_mind.hook" in text      # graph_mind: before 0.11
+    # graph_mind: before 0.11; turnbook-hook: the native one
+    if any(n in text for n in ("turnbook.hook", "graph_mind.hook", "turnbook-hook")):
+        return True
+    if os.name == "nt" and "~" in text:
+        # An older native install shortened the leaf too. Only a resolvable file with
+        # our exact long basename proves ownership; similarly named foreign files stay.
+        if isinstance(entry, str):
+            first = entry.split(maxsplit=1)[0].strip("\"'") if entry.split() else ""
+            if re.match(r"^[A-Za-z]:[/\\]", first):
+                try:
+                    return Path(first).resolve().name.casefold() == "turnbook-hook.exe"
+                except OSError:
+                    pass
+        elif isinstance(entry, dict):
+            return any(_ours(value) for value in entry.values())
+        elif isinstance(entry, list):
+            return any(_ours(value) for value in entry)
+    return False
 
 
 def _hook_files(home: Path) -> list:
     """(app, folder, hooks file, {event: entry}) for agents whose hooks save the conversation."""
     gemini = {event: {"matcher": matcher, "hooks": [{
-        "type": "command", "name": "turnbook", "timeout": 20000, "env": ENV,
+        "type": "command", "name": "turnbook", "timeout": 20000, "env": hook_env(),
         "command": _hook_command("gemini-cli", event)}]}
         # AfterTool only for brain_forget: the conversation about deleting is not kept
         for event, matcher in (("BeforeAgent", "*"), ("AfterAgent", "*"),
@@ -241,7 +301,7 @@ def _hook_files(home: Path) -> list:
                 for event in ("UserPromptSubmit", "SessionStart")}
     shell = "powershell" if os.name == "nt" else "bash"
     copilot = {"userPromptTransformed": {
-        "type": "command", "timeoutSec": 20, "env": ENV,
+        "type": "command", "timeoutSec": 20, "env": hook_env(),
         shell: _hook_command("copilot-cli", "userPromptTransformed")}}
     copilot_home = Path(os.environ.get("COPILOT_HOME") or home / ".copilot")
     return [("Gemini CLI", home / ".gemini", home / ".gemini" / "settings.json", gemini),
@@ -318,16 +378,18 @@ def opencode(home: Path) -> str:
     from turnbook.conversation_memory import opencode_root
     plugin = (HERE / "opencode_plugin.js").read_text(encoding="utf-8")
     plugin = plugin.replace("__PYTHON__", json.dumps(sys.executable)).replace(
-        "__TRANSCRIPTS__", json.dumps(str(opencode_root())))
+        "__TRANSCRIPTS__", json.dumps(str(opencode_root()))).replace(
+        "__HOOK__", json.dumps(str(native("turnbook-hook")) if native("turnbook-hook") else None))
     (folder / "plugins").mkdir(exist_ok=True)
     (folder / "plugins" / "turnbook.js").write_text(plugin, encoding="utf-8")
     settings.setdefault("$schema", "https://opencode.ai/config.json")
     servers = settings.setdefault("mcp", {})
     for old in OLD_NAMES:
         servers.pop(old, None)
-    servers[NAME] = {"type": "local", "command": [sys.executable, *SERVER], "enabled": True,
+    servers[NAME] = {"type": "local", "command": server_command(), "enabled": True,
                      "timeout": 30000,
-                     "environment": {**servers.get(NAME, {}).get("environment", {}), **CAPTURED}}
+                     "environment": server_env({**servers.get(NAME, {}).get("environment", {}),
+                                                **CAPTURED})}
     listed = settings.setdefault("instructions", [])
     listed[:] = [item for item in listed if not str(item).endswith("graph-mind.md")]
     if str(guide) not in listed:
@@ -412,17 +474,28 @@ def codex(home: Path) -> str:
     text = config.read_text(encoding="utf-8") if config.exists() else ""
     header = f"[mcp_servers.{NAME}]"
     text = _without_codex_block(text)
-    environment = "\n".join(f"{key} = '{value}'" for key, value in CAPTURED.items())
+    # JSON strings are TOML strings: a path with a quote or backslash stays one value
+    environment = "\n".join(f"{key} = {json.dumps(value, ensure_ascii=False)}"
+                            for key, value in server_env(CAPTURED).items())
+    command = server_command()
     # not required: a memory server that fails to start must never keep a chat from starting
     text += (f"\n{header}\nstartup_timeout_sec = 60\n"
-             f"command = {json.dumps(sys.executable, ensure_ascii=False)}\n"
-             f"args = {json.dumps(SERVER)}\n\n"
+             f"command = {json.dumps(command[0], ensure_ascii=False)}\n"
+             f"args = {json.dumps(command[1:])}\n\n"
              f"[mcp_servers.{NAME}.env]\n{environment}\n")
     config.write_text(text, encoding="utf-8")
     return "Codex"
 
 
 def capture_service(start: bool) -> str:
+    from turnbook import core
+    installer = native("turnbook-install")
+    if installer is not None and native("turnbook-brain") is not None and core.enabled():
+        command = [str(installer), "--service-only", "--skip-model"]
+        if not start:
+            command.append("--no-start")
+        subprocess.run(command, check=True, capture_output=True)
+        return "capture service starts at login"
     from turnbook.automatic_capture import (
         _atomic_json,
         default_config_path,
@@ -470,11 +543,31 @@ def capture_service(start: bool) -> str:
                          "X-GNOME-Autostart-enabled=true\n", encoding="utf-8")
     if start:
         from turnbook.automatic_capture import ensure_service
+        if not _endpoint_up():
+            _stop_service()          # one from before the JSON endpoint: the native fronts need it
         ensure_service()
     return "capture service starts at login"
 
 
+def _endpoint_up() -> bool:
+    try:
+        from turnbook.brain_service import Client
+        Client(timeout=2).close()
+        return True
+    except Exception:
+        return False
+
+
 def embedding_model():
+    from turnbook import core
+    executable = native("turnbook-brain")
+    if executable is not None and core.enabled():
+        from turnbook.local_embedder import chosen_model
+        subprocess.run(
+            [str(executable), "--model-paths", chosen_model()], check=True, capture_output=True
+        )
+        subprocess.run([str(executable), "--ort-path"], check=True, capture_output=True)
+        return
     from turnbook.local_embedder import chosen_model, model_files, model_paths, own_hf_home
     try:
         import onnxruntime  # noqa: F401  (a DLL failure here would leave search on words only)

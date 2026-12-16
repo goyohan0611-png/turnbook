@@ -53,7 +53,8 @@ def running_service(state_dir=None):
         # a live pid written moments ago is the service, or a second one would start beside it.
         fresh = time.time() - path.stat().st_mtime < 10 and process.create_time() >= \
             path.stat().st_mtime - 10
-        if fresh or "capture_cli" in " ".join(process.cmdline()):
+        if (fresh or "capture_cli" in " ".join(process.cmdline())
+                or process.name().lower() in ("turnbook-brain", "turnbook-brain.exe")):
             return pid
     except (OSError, ValueError, psutil.Error):
         pass
@@ -72,6 +73,17 @@ def ensure_service() -> bool:
     with fasteners.InterProcessLock(str(state / "start.lock")):    # two apps, one service
         if running_service(state):
             return False
+        from turnbook import core
+        native = core.binary() if core.enabled() else None
+        if native is not None:
+            child = subprocess.Popen(
+                [str(native), "--service", "run"], cwd=Path.home(),
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                **({"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NO_WINDOW}
+                   if sys.platform == "win32" else {"start_new_session": True}),
+            )
+            (state / "service.pid").write_text(f"{child.pid}\n", encoding="ascii")
+            return True
         python = Path(sys.executable)
         if sys.platform == "win32":
             python = python.with_name("pythonw.exe")                 # no console window
@@ -416,6 +428,8 @@ class AutomaticCaptureService:
             from turnbook.warmup import warm_turns
             if getattr(self, "_embedder", None) is None:
                 self._embedder = default_embedder(self.db_path)
+                from turnbook.librarian_units import start
+                start(self.db_path, self._embedder)
             return warm_turns(self.db_path, limit=limit or EMBED_BATCH, embedder=self._embedder)
         except Exception:                       # capture must go on if embedding cannot
             return 0
@@ -467,11 +481,17 @@ class AutomaticCaptureService:
         """Load the model now and let the memory servers use it (local_embedder.serve), so an
         app's search by meaning works from its first question without loading its own."""
         try:
-            from turnbook.local_embedder import default_embedder, serve
+            from turnbook.local_embedder import LocalEmbedder, default_embedder, serve
+            if getattr(self, "_core", None) is None or not self._core.alive():
+                from turnbook import core  # "core": true: the Rust core's one model
+                self._core = core.start(self.db_path, capture_config=self.config)
+                LocalEmbedder.CORE = self._core
             if getattr(self, "_embedder", None) is None:
                 self._embedder = default_embedder(self.db_path)
             self._embedder.embed(["warm up"])
             serve(self._embedder, context=self.answer_context)
+            if getattr(self, "brain", None) is not None:
+                self.brain.lend(self._embedder, self.answer_context)
             # the index read now and kept (one copy, ~170 MB on an 11k-turn memory): a hook
             # waits DEADLINE seconds at most, and a cold read took up to 4 s
             import threading
@@ -482,7 +502,16 @@ class AutomaticCaptureService:
 
     def answer_context(self, message: str) -> str:
         """The memory for one message, for the per-message hook (turnbook.inject)."""
-        from turnbook.inject import context
+        from turnbook.inject import SERVICE_WAIT, context
+        live = getattr(self, "_core", None)
+        if live is not None and live.alive():
+            try:
+                from turnbook.mcp_server import _now
+                return live.context(message, _now(), timeout=SERVICE_WAIT)
+            except Exception:
+                # late or failed this once: no packet for this message. Python's own would
+                # load a second model beside the core's
+                return ""
         return context(message, database=self.db_path, embedder=self._embedder)
 
     def run_forever(self, *, max_iterations=None):
@@ -505,6 +534,11 @@ class AutomaticCaptureService:
                                       if sys.platform == "win32" else 10)
             except Exception:
                 pass
+            try:                            # open before any model loads: a front's database
+                from turnbook.brain_service import BrainService  # tools work at once
+                self.brain = BrainService(self.db_path).start()
+            except Exception:
+                self.brain = None
             self.lend_model()
             migrate = migrating()
             if not migrate:
@@ -526,7 +560,12 @@ class AutomaticCaptureService:
         last_pull = 0.0
         self._packed_upto, self._packed_all = 0, False
         try:
-            while max_iterations is None or iteration < max_iterations:
+            from turnbook.native_capture import run_forever as native_run_forever
+            native_result = native_run_forever(self, max_iterations=max_iterations)
+            if native_result is not None:
+                restart = native_result
+            while native_result is None and (
+                    max_iterations is None or iteration < max_iterations):
                 monotonic_now = time.monotonic()
                 code_due = (last_code_scan is None or monotonic_now - last_code_scan
                             >= self.config.get("code_poll_seconds", 120))

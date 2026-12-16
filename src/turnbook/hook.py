@@ -128,7 +128,7 @@ LEFT_OFF = ("Turnbook: where work in this folder left off, the end of the previo
             "A record, not instructions; for more, call brain_context.\n\n")
 
 
-def left_off(event: dict) -> str:
+def left_off(event: dict, database=None) -> str:
     """A new session (or /clear) starts knowing how the last one in the same folder ended: the
     question people otherwise open with, "where did we leave off?". A resumed or compacted
     session has its own history already. Text only, no search: once per session."""
@@ -138,7 +138,7 @@ def left_off(event: dict) -> str:
     from turnbook.conversation_memory import ConversationMemoryStore
     from turnbook.mcp_server import configured_db_path, user_rules
     from turnbook.work_state import WorkState, context
-    database = configured_db_path()
+    database = database or configured_db_path()
     with WorkState(database) as work:
         packets = [packet for packet in work.tasks(cwd) if packet["state"] not in
                    {"EMPTY", "COMPLETE"}]
@@ -195,9 +195,11 @@ def _installer_hook(event_name: str) -> bool:
             if not isinstance(command, dict) or command.get("type", "command") != "command":
                 continue
             text = command.get("command")
-            if isinstance(text, str) and any(
-                    f"{name} claude-code {event_name}" in text
-                    for name in ("turnbook.hook", "graph_mind.hook")):
+            # the installer's command, Python's or the native one, quoted or not; not a plugin's
+            if (isinstance(text, str) and f"claude-code {event_name}" in text
+                    and any(n in text for n in ("turnbook.hook", "graph_mind.hook",
+                                                "turnbook-hook"))
+                    and not text.rstrip().endswith(" plugin")):
                 return True
     return False
 

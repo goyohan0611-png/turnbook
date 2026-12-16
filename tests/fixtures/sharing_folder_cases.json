@@ -1,0 +1,18 @@
+[
+  {"name":"empty","files":[{"source":"a.jsonl","hex":""}],"budget":8,"raw":[],"ends":[],"more":false},
+  {"name":"torn-only","files":[{"source":"a.jsonl","hex":"617b"}],"budget":8,"raw":[],"ends":[],"more":false},
+  {"name":"one-line","files":[{"source":"a.jsonl","hex":"610a"}],"budget":8,"raw":["610a"],"ends":[2],"more":false},
+  {"name":"unconditional-readline","files":[{"source":"a.jsonl","hex":"610a620a630a"}],"budget":2,"raw":["610a620a"],"ends":[4],"more":true},
+  {"name":"long-line-over-budget","files":[{"source":"a.jsonl","hex":"616263640a"}],"budget":1,"raw":["616263640a"],"ends":[5],"more":false},
+  {"name":"crlf-torn","files":[{"source":"a.jsonl","hex":"610d0a62"}],"budget":8,"raw":["610d0a"],"ends":[3],"more":false},
+  {"name":"invalid-utf8","files":[{"source":"a.jsonl","hex":"ff0afe"}],"budget":8,"raw":["ff0a"],"ends":[2],"more":false},
+  {"name":"unicode-splitlines-bytes","files":[{"source":"a.jsonl","hex":"61e280a8620a"}],"budget":8,"raw":["61e280a8620a"],"ends":[6],"more":false},
+  {"name":"zero-budget-nonempty-manifest","files":[{"source":"a.jsonl","hex":""}],"budget":0,"raw":[],"ends":[],"more":true},
+  {"name":"zero-budget-empty-manifest","files":[],"budget":0,"raw":[],"ends":[],"more":false},
+  {"name":"negative-budget","files":[{"source":"a.jsonl","hex":"610a"}],"budget":-1,"raw":[],"ends":[],"more":true},
+  {"name":"ordered-two-files","files":[{"source":"z.jsonl","hex":"7a0a"},{"source":"a.jsonl","hex":"610a"}],"budget":8,"raw":["7a0a","610a"],"ends":[2,2],"more":false},
+  {"name":"legacy-no-mark","files":[{"source":"a.jsonl","hex":"610a620a","offset":2}],"budget":8,"raw":["620a"],"ends":[4],"more":false},
+  {"name":"shorter-than-cursor","files":[{"source":"a.jsonl","hex":"620a","offset":4}],"budget":8,"raw":["620a"],"ends":[2],"more":false},
+  {"name":"same-length-replacement","files":[{"source":"a.jsonl","hex":"620a","offset":2,"previous_hex":"610a"}],"budget":8,"raw":["620a"],"ends":[2],"more":false},
+  {"name":"already-read-mark-match","files":[{"source":"a.jsonl","hex":"610a","offset":2,"previous_hex":"610a"}],"budget":8,"raw":[],"ends":[],"more":false}
+]

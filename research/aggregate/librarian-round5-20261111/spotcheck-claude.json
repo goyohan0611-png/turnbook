@@ -1,0 +1,44 @@
+{
+ "reviewed_by": "Claude (Sonnet 5.5)",
+ "date": "2026-12-14",
+ "file": "private/gold-spotcheck.jsonl",
+ "pairs_read": 40,
+ "clear_label_errors": 0,
+ "verdict": "gold labels usable; no version change of the frozen gold needed",
+ "borderline": [
+  {
+   "index": 7,
+   "id": "74fb3e9c0a87a9bbc5fcd828cd0d08ecdda5959eb6ddab91df8871952179cc1f",
+   "note": "same dialogue moves from a sports-event search to colleges; labelled unrelated, could be related with supersedes=false"
+  },
+  {
+   "index": 20,
+   "id": "88db95df1e966b22dd7d52ee6ad5b8b1c53793d98e24f3a45e3151790f39d8f0",
+   "note": "user adds a Korean-presentation requirement to a Java explanation; labelled supersedes=false, could be read as replacing the earlier (English) rendering"
+  },
+  {
+   "index": 27,
+   "id": "054ddcc58dbcc42222d337bcfac4e4daf1befe03629bb4d11a5eaf645a8fa65d",
+   "note": "the same W4 sentence is sent again as 'edit this:'; labelled supersedes=false, a reader could call the new wording a newer version"
+  }
+ ],
+ "counts": {
+  "by_source": {
+   "coding": 10,
+   "sgd": 2,
+   "oasst2": 7,
+   "wos": 4,
+   "multiwoz": 5,
+   "wildchat": 12
+  },
+  "related_false": 11,
+  "throwaway_true": 3,
+  "supersedes_true": 4,
+  "supersedes_false": 25
+ },
+ "limits": [
+  "40 pairs, 4 with supersedes=true: too few to estimate a false-supersession rate",
+  "most related=false pairs are different projects, which is the easy case",
+  "no raw text in this file; the readable pairs stay in the ignored private folder"
+ ]
+}

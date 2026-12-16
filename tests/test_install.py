@@ -185,6 +185,7 @@ class InstallTests(unittest.TestCase):
                 self.assertIn(json.dumps(sys.executable), plugin)
                 self.assertNotIn("__PYTHON__", plugin)
                 self.assertNotIn("__TRANSCRIPTS__", plugin)
+                self.assertNotIn("__HOOK__", plugin)
                 install.opencode(home)                      # again: no second entry
                 self.assertEqual(json.loads(config.read_text(encoding="utf-8"))["instructions"],
                                  ["mine.md", guide])
@@ -340,6 +341,35 @@ class InstallTests(unittest.TestCase):
             from turnbook import local_embedder
             local_embedder.use_own_hf_home()          # what the server does when it starts
             self.assertEqual(os.environ["HF_HOME"], own)
+
+
+class NativeFrontInstallTests(unittest.TestCase):
+    def test_the_native_fronts_are_registered_when_shipped(self):
+        """With turnbook-mcp and turnbook-hook beside the package, apps run those (no ~7 s of
+        Python before the first answer); a rerun replaces the Python hook, never adds one."""
+        exe = ".exe" if os.name == "nt" else ""
+        with tempfile.TemporaryDirectory() as directory:
+            home, bins = Path(directory) / "home", Path(directory) / "bin"
+            bins.mkdir()
+            for name in ("turnbook-mcp", "turnbook-hook"):
+                (bins / (name + exe)).write_text("", encoding="utf-8")
+            (home / ".codex").mkdir(parents=True)
+            (home / ".claude").mkdir()
+            install.codex(home)
+            install.agent_hooks(home)                     # Python's hook first (no native)
+            with mock.patch.dict(os.environ, {"TURNBOOK_NATIVE_DIR": str(bins)}):
+                install.codex(home)
+                install.agent_hooks(home)
+            config = (home / ".codex" / "config.toml").read_text(encoding="utf-8")
+            self.assertIn(json.dumps(str(bins / ("turnbook-mcp" + exe))), config)
+            self.assertIn("TURNBOOK_PYTHON", config)
+            self.assertEqual(config.count("[mcp_servers.turnbook]"), 1)
+            hooks = json.loads((home / ".claude" / "settings.json").read_text(encoding="utf-8"))
+            commands = [c["command"] for entry in hooks["hooks"]["UserPromptSubmit"]
+                        for c in entry["hooks"]]
+            self.assertEqual(len(commands), 1)
+            self.assertIn("turnbook-hook", commands[0])
+            self.assertNotIn("turnbook.hook", commands[0])
 
 
 if __name__ == "__main__":

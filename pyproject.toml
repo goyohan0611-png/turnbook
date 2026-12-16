@@ -25,6 +25,7 @@ dependencies = [
     "numpy",
     "onnxruntime>=1.17",
     "tokenizers>=0.15",
+    "sentencepiece>=0.2",
     "huggingface_hub>=0.20",
     "psycopg[binary]>=3.2",
     "cryptography",          # seals lines on a shared hub
@@ -66,7 +67,9 @@ packages = ["turnbook", "graph_mind"]     # graph_mind: the name before 0.11, an
 py-modules = ["graph_mind_mcp_server", "automatic_capture_cli"]
 
 [tool.setuptools.package-data]
-turnbook = ["opencode_plugin.js"]     # installed into OpenCode by turnbook-install
+turnbook = ["opencode_plugin.js", "librarian_units.sql", "librarian_shelving.sql",
+            "librarian_manifest.json", # resources
+            "bin/*"]                # the native fronts (docs/design/rust.md), per platform wheel
 
 [tool.ruff]
 line-length = 100

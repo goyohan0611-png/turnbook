@@ -413,6 +413,16 @@ class CodingMemoryCapture:
                 blob.unlink(missing_ok=True)
 
     def initialize_baseline(self):
+        from turnbook.native_capture import live_core
+        native = live_core()
+        if native is not None:
+            from turnbook.native_watchers import coding_scan
+            result = coding_scan(self, native, baseline=True)
+            if result is not None:
+                return result
+        return self._baseline_python()
+
+    def _baseline_python(self):
         files = self.snapshot()
         self._write_manifest(files)
         self._drop_old_blobs(files)
@@ -455,6 +465,16 @@ class CodingMemoryCapture:
         return len(false)
 
     def scan(self, *, reason, related_tests=None):
+        from turnbook.native_capture import live_core
+        native = live_core()
+        if native is not None:
+            from turnbook.native_watchers import coding_scan
+            result = coding_scan(self, native, reason=reason, related_tests=related_tests)
+            if result is not None:
+                return result
+        return self._scan_python(reason=reason, related_tests=related_tests)
+
+    def _scan_python(self, *, reason, related_tests=None):
         reason = _text(reason, "CODE_CHANGE_REASON_REQUIRED")
         related_tests = _string_list(related_tests, "RELATED_TESTS_LIST_REQUIRED")
         manifest = self._load_manifest()

@@ -1,0 +1,340 @@
+{
+ "args": {
+  "cmd": "train",
+  "name": "split256",
+  "prep": "full",
+  "maxlen": 256,
+  "epochs": 3,
+  "batch": 8,
+  "freeze": 9,
+  "encoder_lr": 1e-05,
+  "head_lr": 5e-05,
+  "seed": 5
+ },
+ "examples": {
+  "related": 4499,
+  "supersedes": 1863,
+  "throwaway": 4499
+ },
+ "pos_weight": {
+  "related": 1.414922168545357,
+  "supersedes": 1.9477848101265822,
+  "throwaway": 5.0
+ },
+ "checks": [
+  {
+   "step": 678,
+   "epoch": 1,
+   "loss": 1.6054384506878974,
+   "dev_score": 0.7717135963458756,
+   "minutes": 39.17604999999943
+  },
+  {
+   "step": 1356,
+   "epoch": 1,
+   "loss": 0.5680209855035385,
+   "dev_score": 0.8168989721926586,
+   "minutes": 77.59296666666633
+  },
+  {
+   "step": 2034,
+   "epoch": 2,
+   "loss": 0.41454650085888767,
+   "dev_score": 0.8271673249846204,
+   "minutes": 115.83125
+  },
+  {
+   "step": 2712,
+   "epoch": 2,
+   "loss": 0.3930035698038109,
+   "dev_score": 0.8307590845684487,
+   "minutes": 153.6570333333327
+  },
+  {
+   "step": 3390,
+   "epoch": 3,
+   "loss": 0.3196965429563917,
+   "dev_score": 0.8282650994419433,
+   "minutes": 192.21823333333305
+  },
+  {
+   "step": 4068,
+   "epoch": 3,
+   "loss": 0.36005200021551675,
+   "dev_score": 0.8279605149777889,
+   "minutes": 231.94426666666598
+  },
+  {
+   "step": 4077,
+   "epoch": 3,
+   "loss": 0.35117164679714014,
+   "dev_score": 0.8279605149777889,
+   "minutes": 233.10651666666672
+  }
+ ],
+ "best": {
+  "step": 2712,
+  "epoch": 2,
+  "loss": 0.3930035698038109,
+  "dev_score": 0.8307590845684487,
+  "minutes": 153.6570333333327
+ },
+ "gold_selection": {
+  "thresholds": {
+   "related": -2.131,
+   "supersedes": -0.456,
+   "throwaway": 1.1
+  },
+  "metrics": {
+   "related": {
+    "all": {
+     "auc": 0.826874517003923,
+     "precision": 0.838963963963964,
+     "recall": 0.9277708592777086,
+     "f1": 0.8811354228267297,
+     "false_positive_rate": 0.5652173913043478,
+     "n": 1056,
+     "positives": 803
+    },
+    "English": {
+     "auc": 0.8773496240601504,
+     "precision": 0.941031941031941,
+     "recall": 0.9770408163265306,
+     "f1": 0.9586983729662079,
+     "false_positive_rate": 0.631578947368421,
+     "n": 430,
+     "positives": 392
+    },
+    "Korean": {
+     "auc": 0.7648390199739716,
+     "precision": 0.7525987525987526,
+     "recall": 0.8807785888077859,
+     "f1": 0.8116591928251121,
+     "false_positive_rate": 0.5534883720930233,
+     "n": 626,
+     "positives": 411
+    },
+    "source:multiwoz": {
+     "auc": 0.9406099518459069,
+     "precision": 0.9368421052631579,
+     "recall": 1.0,
+     "f1": 0.967391304347826,
+     "false_positive_rate": 0.8571428571428571,
+     "n": 96,
+     "positives": 89
+    },
+    "source:oasst2": {
+     "auc": 0.5416666666666666,
+     "precision": 0.9605263157894737,
+     "recall": 0.9358974358974359,
+     "f1": 0.948051948051948,
+     "false_positive_rate": 0.75,
+     "n": 82,
+     "positives": 78
+    },
+    "source:sgd": {
+     "auc": 0.22340425531914893,
+     "precision": 0.9894736842105263,
+     "recall": 1.0,
+     "f1": 0.9947089947089947,
+     "false_positive_rate": 1.0,
+     "n": 95,
+     "positives": 94
+    },
+    "source:taskmaster": {
+     "auc": null,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "false_positive_rate": 0.0,
+     "n": 67,
+     "positives": 67
+    },
+    "source:wildchat": {
+     "auc": 0.7321191036529213,
+     "precision": 0.6945107398568019,
+     "recall": 0.8635014836795252,
+     "f1": 0.7698412698412699,
+     "false_positive_rate": 0.5517241379310345,
+     "n": 569,
+     "positives": 337
+    },
+    "source:wos": {
+     "auc": 0.9146537842190016,
+     "precision": 0.9632352941176471,
+     "recall": 0.9492753623188406,
+     "f1": 0.9562043795620438,
+     "false_positive_rate": 0.5555555555555556,
+     "n": 147,
+     "positives": 138
+    }
+   },
+   "supersedes": {
+    "all": {
+     "auc": 0.5641688730168504,
+     "precision": 0.23224568138195778,
+     "recall": 0.8120805369127517,
+     "f1": 0.3611940298507463,
+     "false_positive_rate": 0.6116207951070336,
+     "n": 803,
+     "positives": 149
+    },
+    "English": {
+     "auc": 0.6357826207772618,
+     "precision": 0.2845849802371542,
+     "recall": 0.8888888888888888,
+     "f1": 0.43113772455089816,
+     "false_positive_rate": 0.5819935691318328,
+     "n": 392,
+     "positives": 81
+    },
+    "Korean": {
+     "auc": 0.49481221059852515,
+     "precision": 0.1828358208955224,
+     "recall": 0.7205882352941176,
+     "f1": 0.29166666666666663,
+     "false_positive_rate": 0.6384839650145773,
+     "n": 411,
+     "positives": 68
+    },
+    "source:multiwoz": {
+     "auc": 0.6430738119312437,
+     "precision": 0.5846153846153846,
+     "recall": 0.8837209302325582,
+     "f1": 0.7037037037037038,
+     "false_positive_rate": 0.5869565217391305,
+     "n": 89,
+     "positives": 43
+    },
+    "source:oasst2": {
+     "auc": 0.5030181086519114,
+     "precision": 0.1276595744680851,
+     "recall": 0.8571428571428571,
+     "f1": 0.2222222222222222,
+     "false_positive_rate": 0.5774647887323944,
+     "n": 78,
+     "positives": 7
+    },
+    "source:sgd": {
+     "auc": 0.6978902953586498,
+     "precision": 0.21739130434782608,
+     "recall": 1.0,
+     "f1": 0.3571428571428571,
+     "false_positive_rate": 0.6835443037974683,
+     "n": 94,
+     "positives": 15
+    },
+    "source:taskmaster": {
+     "auc": 0.6915584415584416,
+     "precision": 0.25,
+     "recall": 0.8181818181818182,
+     "f1": 0.38297872340425526,
+     "false_positive_rate": 0.48214285714285715,
+     "n": 67,
+     "positives": 11
+    },
+    "source:wildchat": {
+     "auc": 0.4321422284809012,
+     "precision": 0.10526315789473684,
+     "recall": 0.631578947368421,
+     "f1": 0.18045112781954886,
+     "false_positive_rate": 0.6822742474916388,
+     "n": 337,
+     "positives": 38
+    },
+    "source:wos": {
+     "auc": 0.732871012482663,
+     "precision": 0.3815789473684211,
+     "recall": 0.8285714285714286,
+     "f1": 0.5225225225225226,
+     "false_positive_rate": 0.4563106796116505,
+     "n": 138,
+     "positives": 35
+    }
+   },
+   "throwaway": {
+    "all": {
+     "auc": 0.9351648351648352,
+     "precision": 0.8181818181818182,
+     "recall": 0.8013698630136986,
+     "f1": 0.809688581314879,
+     "false_positive_rate": 0.02857142857142857,
+     "n": 1056,
+     "positives": 146
+    },
+    "English": {
+     "auc": 0.970402016228178,
+     "precision": 0.9213483146067416,
+     "recall": 0.8367346938775511,
+     "f1": 0.877005347593583,
+     "false_positive_rate": 0.02108433734939759,
+     "n": 430,
+     "positives": 98
+    },
+    "Korean": {
+     "auc": 0.8675028835063437,
+     "precision": 0.6481481481481481,
+     "recall": 0.7291666666666666,
+     "f1": 0.6862745098039215,
+     "false_positive_rate": 0.0328719723183391,
+     "n": 626,
+     "positives": 48
+    },
+    "source:multiwoz": {
+     "auc": 0.9174418604651163,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.6666666666666666,
+     "false_positive_rate": 0.0,
+     "n": 96,
+     "positives": 10
+    },
+    "source:oasst2": {
+     "auc": 0.9912457912457913,
+     "precision": 1.0,
+     "recall": 0.8888888888888888,
+     "f1": 0.9411764705882353,
+     "false_positive_rate": 0.0,
+     "n": 82,
+     "positives": 27
+    },
+    "source:sgd": {
+     "auc": 0.9566666666666667,
+     "precision": 1.0,
+     "recall": 0.6666666666666666,
+     "f1": 0.8,
+     "false_positive_rate": 0.0,
+     "n": 95,
+     "positives": 15
+    },
+    "source:taskmaster": {
+     "auc": 0.9960474308300395,
+     "precision": 0.8846153846153846,
+     "recall": 1.0,
+     "f1": 0.9387755102040816,
+     "false_positive_rate": 0.06818181818181818,
+     "n": 67,
+     "positives": 23
+    },
+    "source:wildchat": {
+     "auc": 0.8499796789270474,
+     "precision": 0.5510204081632653,
+     "recall": 0.7297297297297297,
+     "f1": 0.6279069767441859,
+     "false_positive_rate": 0.041353383458646614,
+     "n": 569,
+     "positives": 37
+    },
+    "source:wos": {
+     "auc": 0.9830817282665278,
+     "precision": 0.9655172413793104,
+     "recall": 0.8235294117647058,
+     "f1": 0.888888888888889,
+     "false_positive_rate": 0.008849557522123894,
+     "n": 147,
+     "positives": 34
+    }
+   }
+  }
+ }
+}
