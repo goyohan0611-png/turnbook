@@ -307,10 +307,7 @@ class CachedAPI:
         if self.transport is not None:
             return self.transport(method, path, body, content_type)
         if "OPENAI_API_KEY" not in os.environ:
-            # Secret is read only into the process environment; never persisted or printed.
-            os.environ["OPENAI_API_KEY"] = (
-                Path(r"C:\Users\User\.secrets\openai-key.txt").read_text(encoding="utf-8").strip()
-            )
+            raise RuntimeError("OPENAI_API_KEY_REQUIRED")
         payload = (
             body
             if isinstance(body, bytes)

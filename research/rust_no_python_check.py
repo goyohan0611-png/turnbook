@@ -192,7 +192,8 @@ def main():
         (home / "config.json").write_text('{"core":true,"librarian":false}', encoding="utf-8")
         source = home / "opencode"
         source.mkdir()
-        installed = json.loads(run("turnbook-install"))
+        print("installing isolated native product", flush=True)
+        installed = json.loads(run("turnbook-install", timeout=300))
         assert installed["apps"] and not installed["skipped"], installed
         assert installed["native_service"]["status"] == "READY", installed
         installed_pid = wait_for(info)["pid"]
