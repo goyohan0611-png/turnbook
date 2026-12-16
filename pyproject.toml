@@ -24,7 +24,7 @@ dependencies = [
     "mcp>=2,<3",
     "numpy",
     "onnxruntime>=1.17",
-    "tokenizers>=0.15",
+    "tokenizers>=0.15,<1",  # v1 replaces the encoding/padding API; preserve the tested contract
     "sentencepiece>=0.2",
     "huggingface_hub>=0.20",
     "psycopg[binary]>=3.2",

@@ -205,21 +205,22 @@ def scores_here(question: str, texts: list[str]) -> list[float] | None:
     if not _busy.acquire(blocking=False):  # one at a time: a late one never piles up
         return None
     result = []
+    completed = threading.Event()
+    until = time.monotonic() + wait
 
     def work():
         try:
             result.append(_score(loaded, question, texts))
+        except Exception:
+            pass  # optional scoring failure keeps the search's original order
         finally:
             _loaded["used_at"] = time.monotonic()
             _busy.release()
+            completed.set()
 
     threading.Thread(target=work, daemon=True).start()
-    deadline = threading.Event()
-    for _ in range(max(1, int(wait / 0.02))):
-        if result:
-            break
-        deadline.wait(0.02)
-    return result[0] if result else None
+    completed.wait(max(0., until - time.monotonic()))
+    return result[0] if result and time.monotonic() <= until else None
 
 
 def _score(loaded, question, texts):

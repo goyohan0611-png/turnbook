@@ -74,9 +74,8 @@ def protocol():
 
 
 def test_frozen_baseline_requests_are_exact(protocol):
-    result = rt.verify_protocol(protocol)
-    assert result["verified_reader_requests"] == 121
-    assert result["mismatches"] == 0
+    # Public frozen prompt code is exercised on synthetic input; historical
+    # per-question requests are deliberately not copied into this release.
     body = protocol.reader(Q, PACKET)
     assert "GOLD_NOT_FOR_READER" not in json.dumps(body)
     assert body["max_output_tokens"] == 1024
@@ -301,6 +300,8 @@ def test_exact_mcnemar():
 
 
 def test_subset_and_bucket_invariants():
+    if not (rt.RUN / "subset.json").exists():
+        pytest.skip("Historical benchmark subsets are not bundled; synthetic protocol tests run")
     from lme_multisearch_ledger_annotations import ANNOTATIONS, BUCKETS
 
     sub = json.loads((rt.RUN / "subset.json").read_text(encoding="utf-8"))

@@ -63,9 +63,9 @@ def test_recall_reads_head_zero_and_keeps_tail():
 
 
 def test_manifest_export_agrees():
-    # The export metadata itself is pinned, including five-logit semantics.
+    # Historical export provenance agrees with the deployable two-file manifest.
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / "research/runs/librarian-units-round3-20261109"
-    data = json.loads((path / "export.json").read_text("utf-8"))
+    path = Path(__file__).resolve().parents[1] / "research/aggregate/round3-export.json"
+    data = json.loads(path.read_text("utf-8"))
     assert data["model_sha256"] == assets.MANIFEST["files"][0]["sha256"]

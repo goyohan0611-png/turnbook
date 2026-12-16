@@ -33,7 +33,7 @@
           related_memory_ids_json TEXT NOT NULL,
           fingerprint TEXT NOT NULL,
           FOREIGN KEY(memory_id) REFERENCES local_brain_memories(memory_id));
-        
+
 
         CREATE TABLE IF NOT EXISTS conversation_turns(
           revision INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,6 +67,6 @@
           content_redacted, content='conversation_turns', content_rowid='revision',
           tokenize='unicode61');
         CREATE TABLE IF NOT EXISTS store_flags(name TEXT PRIMARY KEY, value TEXT NOT NULL);
-        
+
 CREATE TRIGGER IF NOT EXISTS conversation_turns_ai AFTER INSERT ON conversation_turns WHEN new.content_z IS NULL BEGIN
 INSERT INTO conversation_turns_fts(rowid,content_redacted) VALUES(new.revision,new.content_redacted); END;

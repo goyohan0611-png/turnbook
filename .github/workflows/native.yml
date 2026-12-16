@@ -1,5 +1,9 @@
 name: native
 
+concurrency:
+  group: native-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 # The Rust fronts (native/: turnbook-mcp, turnbook-hook) built and checked on every platform the
 # package ships for, against the Python brain service (tests/test_native_*.py).
 on:

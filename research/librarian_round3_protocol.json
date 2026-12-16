@@ -1,0 +1,117 @@
+{
+  "status": "frozen_before_step_A_results",
+  "created": "2026-11-05",
+  "entry_gate": {
+    "required": "Step A complete: both packet sizes, all 500 questions, same reader and judge",
+    "selection_gap": "At least 10 wrong answers out of 500 with an answer turn in search positions 1-30 but outside the packet, in either requested size",
+    "otherwise": "Stop after Step A; do not generate training data or train"
+  },
+  "benchmark_policy": {
+    "LongMemEval": "Evaluation only; no questions, sessions, wording, labels, or failure examples in synthesis, training, validation, or model selection",
+    "LoCoMo": "Evaluation only; no questions, sessions, wording, labels, or failure examples in synthesis, training, validation, or model selection",
+    "candidate_counts": [
+      10,
+      30
+    ],
+    "candidate_counts_reason": "Explicitly required in the task, fixed before seeing Step A",
+    "threshold": "None: rank all candidates with continuous scores, preserving the product packet builder and its existing limits"
+  },
+  "data": {
+    "source": "New, invented dated conversations generated with the librarian_data.py synthesis format; fresh output directory; no round-1/2 raw data in training",
+    "languages": [
+      "Korean",
+      "English",
+      "Korean with English technical terms"
+    ],
+    "sessions_per_history": [
+      10,
+      14
+    ],
+    "turns_per_session": [
+      8,
+      16
+    ],
+    "questions_per_history": 24,
+    "requirements": [
+      "Realistic long interleaved chats, short replies, typos, and practical coding work",
+      "Hard negatives: same topic on another date, old value before correction, near-duplicate phrasing with a different fact",
+      "Direct, vague, dated, changed-value, multi-turn, work/code, and cross-language questions",
+      "Whole histories are disjoint between splits; negatives come only from that question's history",
+      "Audit answer references and hard negatives before creating any pairs",
+      "Training includes both ten- and thirty-candidate groups; all known positive turns receive positive labels"
+    ],
+    "train_domains": [
+      "a software project: a web app with code changes, file names, commits and decisions",
+      "a small company's sales and customer support",
+      "a hardware or kiosk installation business",
+      "a research project with experiments and results",
+      "a data pipeline and its bugs",
+      "moving house and renovation"
+    ],
+    "train_histories_per_domain_language": 3,
+    "same_kind_test_histories_per_domain_language": 1,
+    "new_validation_domains_never_used_in_rounds_1_2": [
+      "a botanical seed bank: accession records, germination tests and inventory software",
+      "underwater archaeology: dive logs, artifact conservation and mapping software",
+      "a satellite ground station: pass scheduling, antenna calibration and telemetry scripts",
+      "medieval manuscript digitization: catalog corrections, provenance and OCR scripts"
+    ],
+    "new_test_domains_never_used_in_rounds_1_2": [
+      "an apiary: queen lineage records, hive inspections and sensor firmware",
+      "a mountain snow observatory: avalanche instruments, calibration and monitoring code",
+      "a community radio archive: tape restoration, catalog merges and audio-processing jobs",
+      "an aquarium coral nursery: tank lineage, water chemistry and dosing-controller code"
+    ],
+    "new_heldout_histories_per_domain_language": 1,
+    "existing_HELD_OUT_second_test": [
+      "a mobile game in development (engine, bugs, releases)",
+      "event planning (wedding, party)"
+    ],
+    "existing_HELD_OUT_second_test_histories_per_domain_language": 1,
+    "random_seed": 3003
+  },
+  "training": {
+    "base": "research/runs/librarian-model/round2",
+    "output": "research/runs/librarian-model/round3",
+    "epochs": 2,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "loss": "binary cross entropy on question-turn scores",
+    "max_tokens": 256,
+    "batch": 4,
+    "on_low_memory_kill": "Restart from the latest checkpoint with batch 2, then 1 if needed; record this resource-only change",
+    "selection": "Mean first-right accuracy across ten- and thirty-candidate groups on new validation domains; ties prefer the earlier checkpoint, including base",
+    "threads": 2,
+    "parallel_jobs": 1,
+    "priority": "below_normal"
+  },
+  "reporting": {
+    "tier_1": "Training histories (memorization diagnostic), first-right and answer-in-packet metrics",
+    "tier_2": "New independent histories in the training domains, same metrics",
+    "tier_3": "New held-out test domains plus old HELD_OUT domains; LongMemEval_S all 500; LoCoMo all 10 conversations, with total/eligible/adversarial counts stated",
+    "end_to_end": "Same reader gpt-6.1-sol and judge gpt-6-luna through isolated Codex CLI; Step A both sizes; Step C LongMemEval both TOP defaults and selected TOP hook; LoCoMo selected TOP default only, categories 1-4 (1540)",
+    "cost": "Count every attempted/successful/failed Codex CLI call and available token usage; do not invent currency cost",
+    "incomplete": "Always show completed/expected counts; never promote a partial run to a full result"
+  },
+  "evaluation_scope_amendment_2026_11_05": {
+    "authority": "Coordinator's explicit LoCoMo scope decision, received while Step A was incomplete",
+    "training_settings_changed": false,
+    "longmemeval_rank": "All 500, both packet sizes, TOP 10 and 30",
+    "longmemeval_e2e": "All 500 at both TOPs with default size, hook only at final selected TOP",
+    "final_top_selection_for_evaluation_schedule_only": "New held-out synthetic validation round3 int8 first-right only; candidates 10/30; tie TOP10; no benchmark-based selection or fallback; confirmed by coordinator msg_d71aa308163c on 2026-11-06",
+    "locomo_rank": "All 1986, both sizes, TOP 10 and 30; category 5 references are related/lure evidence, not supporting answers",
+    "locomo_e2e": "Only final selected TOP and default size; 1540 questions in categories 1-4; exclude all 446 category-5 questions",
+    "cost_target_approximate": 6000,
+    "cost_reduction": "Reuse only exact same prompt, model and CLI settings; log cache hits separately from actual calls",
+    "uncached_call_estimate": 8286
+  },
+  "export": {
+    "directory": "research/runs/librarian-model/round3-onnx",
+    "files": [
+      "model.int8.onnx",
+      "tokenizer.json"
+    ],
+    "ship": false,
+    "commit_weights_larger_than_50_MB": false
+  }
+}

@@ -22,6 +22,9 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("tokenizer", "onnx", "ort", "sqlite", "zlib"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--native-dir", type=Path)
+    parser.add_argument("--sentinel", type=Path)
+    parser.add_argument("--librarian-source", type=Path)
     opts = parser.parse_args()
     root = isolate("rust-no-python-")
     sys.path.insert(0, str(ROOT / "src"))
@@ -52,10 +55,12 @@ def main():
         "turnbook-view",
         "turnbook-hub",
     ):
-        copy(ROOT / "native/core/target/release" / (name + suffix), binaries / (name + suffix))
+        copy((opts.native_dir or ROOT / "native/core/target/release") / (name + suffix),
+             binaries / (name + suffix))
     for name in ("turnbook-mcp", "turnbook-hook"):
-        copy(ROOT / "native/target/release" / (name + suffix), binaries / (name + suffix))
-    sentinel = ROOT / "native/core/target/release/examples" / ("python_sentinel" + suffix)
+        copy((opts.native_dir or ROOT / "native/target/release") / (name + suffix),
+             binaries / (name + suffix))
+    sentinel = opts.sentinel or ROOT / "native/core/target/release/examples" / ("python_sentinel" + suffix)
     for name in ("python", "python3", "pythonw", "py"):
         copy(sentinel, binaries / (name + suffix))
     for path in (opts.ort, opts.sqlite, opts.zlib):
@@ -64,6 +69,10 @@ def main():
         if not (binaries / lib.name).exists():
             copy(lib, binaries / lib.name)
     model_dir = root / "models"
+    if opts.librarian_source:
+        pinned = home / "models/librarian-round3"
+        for name in ("model.int8.onnx", "sentencepiece.bpe.model"):
+            copy(opts.librarian_source / name, pinned / name)
     copy(opts.tokenizer, model_dir / "tokenizer.json")
     copy(opts.onnx, model_dir / "onnx/model_q4.onnx")
     data = opts.onnx.with_name(opts.onnx.name + "_data")
@@ -191,6 +200,20 @@ def main():
         native_pids.add(installed_owner)
         wait_for(lambda: ask(op="capture_status")["capture"]["running"])
         wait_for(lambda: (home / "automatic-capture/status.json").is_file())
+        if opts.librarian_source:
+            assert not ask(op="rank", question="release?", texts=["Friday"])["ok"]
+            (home / "config.json").write_text(
+                '{"core":true,"librarian":true,"librarian_save":false}', encoding="utf-8")
+            def ranked():
+                result = ask(op="rank", question="When is the release?",
+                             texts=["Date: 2026-01-01\\nUser: Release is Friday.\\nAssistant: Confirmed."])
+                return result if result.get("ok") else None
+            scored = wait_for(ranked, seconds=120)
+            assert len(scored["scores"]) == 1 and __import__("math").isfinite(scored["scores"][0])
+            assert ask(op="librarian_status")["resident"]["ready"]
+            (home / "config.json").write_text('{"core":true,"librarian":false}', encoding="utf-8")
+            assert not ask(op="rank", question="release?", texts=["Friday"])["ok"]
+            print("public pinned librarian native load/inference/on/off: PASS", flush=True)
         run("turnbook-brain", "--service", "stop", timeout=15)
         wait_for(lambda: not psutil.pid_exists(installed_owner), seconds=15)
         print("native install/apps/model/ORT bootstrap: PASS", flush=True)
