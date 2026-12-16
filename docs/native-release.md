@@ -33,9 +33,13 @@ cargo build --manifest-path native/core/Cargo.toml --release --locked --features
 
 시간순 증거는 Stage 5 native 인수 → 교환 저장·128토큰 회상 → 관계 저장 → round3 공개 핀 → 보수적 newer-value → 지연 로딩·idle 해제 → round4·4b·5 연구다. 후속 연구 이름이 배포 승인을 뜻하지 않는다.
 
+원 개발 snapshot의 참고점은 2026-11-09 `eb0a70b`(Stage 5), `34d4e63`(교환 저장), `0f27356`(회상), `6c2d543`(관계 저장), 2026-11-10 `8f26bb0`(핀), `3a73d24`(보수적 관계), `701905e`(지연 로딩), `865dd6b`(개발용 릴리스 URL)이다. 마지막 확인 HEAD는 2026-12-14 `52e3d2017029ab86056aea4cd655c38404d2a754`이며 이후 제품 소스 변경은 없었다. 이 식별자는 대조 근거이고 개발 이력을 공개 main에 병합했다는 뜻이 아니다.
+
 - round4는 실제 자료 실험에서 개선을 입증하지 못했다.
 - round4b는 학습·평가·변환을 완료했지만 동일 selection dev에서 FP32 77.78%, INT8 66.56%였다. AI Hub 승인 로컬 자료도 포함되어 파생 가중치 공개 조건을 확정하지 못했다. 제품에 채택하거나 새 공개 가중치로 업로드하지 않는다.
 - final128은 best step 7,972 / epoch 2의 로컬 가중치가 있으나 요청한 3 epoch 종료와 코드가 종료 시 기록하는 `gold_selection`이 없고 최종 report·ONNX export·공개 조건 확인도 없다. `validation.json`은 이전 DATA 단계 검사이며 `no_training_performed=true`이므로 모델 검증으로 인용하지 않는다. 새 학습은 수행하지 않았다.
+
+final128의 best와 last safetensors는 각각 470,594,652바이트이며 SHA-256은 둘 다 `0f1f8cae1988b398a2211e41255c32705f4ddd754cf59e8b35decaa31e2c7622`다. 파일 존재와 해시 확인은 학습 완료나 배포 승인으로 해석하지 않는다. 개발 디렉터리의 미커밋된 학습 재개 변경과 진행 중 실험은 제품 변경으로 채택하지 않았다.
 
 후속 실험의 공개 가능한 집계는 [aggregate](../research/aggregate)에 둔다. 원문, 개인 대화, DB, 프로필, 로그, IP 연결정보, 비공개 프로젝트·학습 자료와 중간 가중치는 포함하지 않는다. aggregate의 과거 README는 해당 단계의 역사적 기록이며 링크된 로컬/private 자료가 공개되어 있다고 주장하지 않는다.
 
@@ -54,3 +58,5 @@ python research/rust_rerank_check.py
 ```
 
 `scripts/check_librarian.py`는 공개 모델 두 파일을 임시 home에 다운로드하고 합성 한·영 입력으로 Rust/Python 점수를 비교한다. 캐시 파일 재사용은 `--source <directory>`로 지정한다. Python 없는 Windows 통합 인수는 `research/rust_no_python_check.py --tokenizer <Gemma tokenizer.json> --onnx <model_q4.onnx> --ort <onnxruntime.dll> --sqlite <sqlite3.dll> --zlib <zlib1.dll>`이다. 모델과 DLL은 공개 배포본을 사용하며 프로그램은 새 bin과 빈 프로필로 복사된다. 이 driver는 실패하는 native Python sentinel과 자식 프로세스 감시로 제품이 Python을 실행하지 않는지 검증한다. 역사적 [Stage 5 기록](design/rust.md)과 이번 검증 결과는 구별해 보고한다.
+
+Actions의 프로그램으로 검사하려면 `--native-dir <artifact directory> --sentinel <python_sentinel.exe> --librarian-source <public round3 directory>`를 추가한다. sentinel은 `rustc native/core/examples/python_sentinel.rs -O -o python_sentinel.exe`로 만든다. 설치·통합 인수의 플랫폼별 실제 결과는 [검증 기록](native-validation.md)에 남긴다.

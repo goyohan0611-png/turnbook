@@ -18,8 +18,13 @@ os.environ["TURNBOOK_HOME"] = tempfile.mkdtemp(prefix="graph-mind-test-home-")
 # profile becomes an empty one; the public model cache and Python's user packages stay readable
 # (models are not user data, and a re-download or a missing package would only break the run).
 import site  # noqa: E402
+import uuid  # noqa: E402
 
-_profile = Path(tempfile.mkdtemp(prefix="turnbook-test-profile-"))
+# initdb drops an elevated Windows runner's token. A mkdtemp profile has a
+# user-only ACL there, so that token cannot load the cached PostgreSQL DLLs.
+# Use the temp directory's inherited ACL for this synthetic app/runtime profile.
+_profile = Path(tempfile.gettempdir()) / ("turnbook-test-profile-" + uuid.uuid4().hex)
+_profile.mkdir()
 os.environ.setdefault("HF_HOME", str(Path.home() / ".cache" / "huggingface"))
 os.environ.setdefault("PYTHONUSERBASE", site.getuserbase())
 for _name, _sub in (("HOME", ""), ("USERPROFILE", ""), ("APPDATA", "AppData/Roaming"),

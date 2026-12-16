@@ -330,8 +330,11 @@ def _server_exe(data: Path) -> str | None:
 
 
 def _current(exe: str | None) -> bool:
-    return bool(exe) and (os.path.normcase(str(Path(exe).parent))
-                          == os.path.normcase(str(postgres_bin())))
+    # macOS reports /private/var for a cache reached through /var; Windows can
+    # report expanded paths for an 8.3 cache name. The same programs must not
+    # restart a live hub and disconnect its other clients.
+    return bool(exe) and (os.path.normcase(os.path.realpath(Path(exe).parent))
+                          == os.path.normcase(os.path.realpath(postgres_bin())))
 
 
 def _start(data: Path, port: int) -> None:
