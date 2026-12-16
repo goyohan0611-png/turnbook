@@ -71,7 +71,8 @@ def service_ram(root, model, authorization):
                 if not isinstance(result.get("scores"), list) or len(result["scores"]) != top:
                     raise RuntimeError("SERVICE_RANK_PROBE_DID_NOT_LOAD_LIBRARIAN")
             binding = {"pid": worker.pid, "create_time": worker.create_time(),
-                       "affinity": worker.cpu_affinity(), "priority": str(worker.nice())}
+                       "affinity": worker.cpu_affinity() if hasattr(worker, "cpu_affinity") else None,
+                       "priority": str(worker.nice())}
             phase[0] = "idle_after_rank"
             time.sleep(2)
     finally:

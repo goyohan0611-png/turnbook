@@ -15,6 +15,7 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]       # ubuntu-latest: 26.04
         python: ["3.12"]
@@ -29,6 +30,7 @@ jobs:
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
+      TURNBOOK_RUNTIME: ${{ runner.temp }}/turnbook-ci-runtime
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +43,18 @@ jobs:
         run: python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Lint
         run: python -m pip install ruff pytest && ruff check .
+      - uses: actions/cache/restore@v4
+        id: runtime-cache
+        with:
+          path: ${{ runner.temp }}/turnbook-ci-runtime
+          key: postgres-${{ runner.os }}-${{ runner.arch }}-16.14.0
+      - name: Prepare checksum-pinned PostgreSQL runtime
+        run: python -c "from turnbook.sharing import postgres_bin; print(postgres_bin())"
+      - uses: actions/cache/save@v4
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/turnbook-ci-runtime
+          key: postgres-${{ runner.os }}-${{ runner.arch }}-16.14.0
       - name: Unit tests
         run: python -m pytest tests -q
       - name: Research tests

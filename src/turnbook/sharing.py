@@ -256,10 +256,23 @@ def postgres_bin() -> Path:
            f"download/{POSTGRES}/{name}")
     if linux:
         artifact = f"embedded-postgres-binaries-{build[0]}"
-        url = ("https://repo1.maven.org/maven2/io/zonky/test/postgres/"
+        url = ("https://repo.maven.apache.org/maven2/io/zonky/test/postgres/"
                f"{artifact}/{POSTGRES}/{artifact}-{POSTGRES}.jar")
-    with urllib.request.urlopen(url, timeout=600) as response:
-        data = response.read()
+    import time
+    import urllib.error
+
+    for attempt in range(5):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "Turnbook-runtime"})
+            with urllib.request.urlopen(request, timeout=600) as response:
+                data = response.read()
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+            delay = int(retry_after) if retry_after.isdigit() else 10 * (attempt + 1)
+            time.sleep(min(60, max(1, delay)))
     if hashlib.sha256(data).hexdigest() != build[1]:
         raise RuntimeError("The Postgres download did not match its pinned hash; nothing was "
                            "installed. Try again later.")

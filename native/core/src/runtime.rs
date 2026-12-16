@@ -87,7 +87,7 @@ pub fn postgres_bin() -> Run<PathBuf> {
     };
     let name = format!("postgresql-{VERSION}-{artifact}");
     let url = if cfg!(target_os = "linux") {
-        format!("https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-{artifact}/{VERSION}/embedded-postgres-binaries-{artifact}-{VERSION}.jar")
+        format!("https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-{artifact}/{VERSION}/embedded-postgres-binaries-{artifact}-{VERSION}.jar")
     } else {
         format!(
             "https://github.com/theseus-rs/postgresql-binaries/releases/download/{VERSION}/{name}"

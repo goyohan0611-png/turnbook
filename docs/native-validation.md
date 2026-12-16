@@ -24,9 +24,10 @@
 - 두 연구 skip은 별도 LongMemEval 원본과 과거 benchmark subset이 필요한 검사다. 합성 protocol·누출 방지·분할·복구 테스트는 실행했다.
 - macOS의 `/var`와 `/private/var`, Windows의 긴 경로와 8.3 경로는 같은 PostgreSQL 프로그램으로 판정하도록 실제 경로를 비교한다. 문자열만 비교하면 열린 다른 클라이언트를 끊는 불필요한 재시작이 생겼다.
 - Windows CI의 initdb는 권한을 낮춰 실행한다. 사용자 전용 ACL을 가진 mkdtemp 앱 프로필에서 runtime DLL을 읽지 못하므로 합성 테스트 프로필만 임시 부모 폴더의 권한을 상속하게 했다. 제품 프로필 권한을 완화한 변경은 아니다.
+- 반복 검증 중 PostgreSQL 다운로드 mirror가 HTTP 429를 반환했다. 제한된 재시도·Retry-After 처리, CI의 runtime cache와 동시 실행 상한으로 같은 고정 파일의 반복 다운로드를 줄였다. 해시 검사는 유지한다.
 
 ## 제한과 공개 검토
 
 Round4b의 INT8 손실과 AI Hub 공개 조건, final128의 미완료 학습·검증은 [모델 판단](native-release.md#배포-모델-판단)에 명시했다. 개인 원문·DB·프로필·로그·IP 연결정보·중간 가중치·실제 로컬 경로·실험 자격정보를 최종 배포 tree에 포함하지 않는다. 초기 staged 검사 324파일 약 3.9MB에서 대형 바이너리와 자격정보 값은 없었고 demo 파일 변경은 0건이었다. 최종 main 반영 전 전체 diff와 새 자산을 다시 검사한다.
 
-[공개 검토 PR #3](https://github.com/goyohan0611-png/turnbook/pull/3) · [native Actions](https://github.com/goyohan0611-png/turnbook/actions/workflows/native.yml) · [Python Actions](https://github.com/goyohan0611-png/turnbook/actions/workflows/tests.yml)
+[최종 공개 검토 PR #4](https://github.com/goyohan0611-png/turnbook/pull/4) · [native Actions](https://github.com/goyohan0611-png/turnbook/actions/workflows/native.yml) · [Python Actions](https://github.com/goyohan0611-png/turnbook/actions/workflows/tests.yml)
