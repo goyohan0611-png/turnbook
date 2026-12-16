@@ -13,3 +13,10 @@ build/
 bench/.cache/
 # Local agent handovers may contain machine/session paths.
 .turnbook-handoff/
+native/target/
+native/core/target/
+.release-validation/
+.release-*.log
+research/runs/**/private/
+research/runs/**/local/
+research/runs/**/weights/

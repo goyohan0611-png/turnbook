@@ -1,0 +1,54 @@
+{
+ "round4b": {
+  "all": {
+   "n": 68,
+   "input_insufficient_n": 16,
+   "@1": 0.765,
+   "@3": 0.971,
+   "@5": 0.985,
+   "all_answers@5": 0.985
+  },
+  "Korean": {
+   "n": 16,
+   "input_insufficient_n": 0,
+   "@1": 0.375,
+   "@3": 0.938,
+   "@5": 1.0,
+   "all_answers@5": 1.0
+  },
+  "English": {
+   "n": 52,
+   "input_insufficient_n": 16,
+   "@1": 0.885,
+   "@3": 0.981,
+   "@5": 0.981,
+   "all_answers@5": 0.981
+  }
+ },
+ "split128": {
+  "all": {
+   "n": 68,
+   "input_insufficient_n": 16,
+   "@1": 0.265,
+   "@3": 0.471,
+   "@5": 0.574,
+   "all_answers@5": 0.574
+  },
+  "Korean": {
+   "n": 16,
+   "input_insufficient_n": 0,
+   "@1": 0.125,
+   "@3": 0.375,
+   "@5": 0.438,
+   "all_answers@5": 0.438
+  },
+  "English": {
+   "n": 52,
+   "input_insufficient_n": 16,
+   "@1": 0.308,
+   "@3": 0.5,
+   "@5": 0.615,
+   "all_answers@5": 0.615
+  }
+ }
+}

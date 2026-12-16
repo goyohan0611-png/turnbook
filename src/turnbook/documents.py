@@ -120,6 +120,16 @@ class DocumentCapture:
         return self.scan()              # unlike a transcript, a document is stored as it is now
 
     def scan(self):
+        from turnbook.native_capture import live_core
+        native = live_core()
+        if native is not None:
+            from turnbook.native_watchers import document_scan
+            result = document_scan(self, native)
+            if result is not None:
+                return result
+        return self._scan_python()
+
+    def _scan_python(self):
         # walking the folders is the cost: once a minute, not on every 5 s pass (the service
         # builds its sources anew each pass, so the time is kept here, per state file)
         import time

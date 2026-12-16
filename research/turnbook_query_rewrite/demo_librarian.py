@@ -25,7 +25,7 @@ QUESTION = "When did the Orchid bridge reopen?"
 async def compare(db):
     from mcp import Client
 
-    from turnbook import librarian, librarian_assets
+    from turnbook import librarian, librarian_assets, librarian_units, local_embedder
     from turnbook.conversation_memory import ConversationMemoryStore
     from turnbook.mcp_server import build_server
 
@@ -38,6 +38,12 @@ async def compare(db):
                 "happened_at": "2026-01-01T00:00:00", "known_at": "2026-01-01T00:00:00",
             })
         words = store.search(QUESTION)["turns"]
+        loaded = librarian._session()
+        assert loaded is not None, "The checksum-verified release model must load"
+        embedder = local_embedder.LocalEmbedder(db.with_suffix(".vectors.json"))
+        while librarian_units.backfill(store.db, loaded[1], "public-demo", embedder.embed,
+                                       local_embedder.LOCAL_MODEL, paced=False):
+            pass
     async with Client(build_server(db)) as client:
         args = {"query": QUESTION, "scopes": ["global"], "policy": "always"}
         start = time.perf_counter()
@@ -45,8 +51,8 @@ async def compare(db):
             baseline = (await client.call_tool("brain_context", args)).structured_content
         assert baseline["status"] == "KNOWN" and "ko" in baseline["ids"], baseline
         assert "ko" not in {row["turn_id"] for row in words}, words
-        with patch.object(librarian.Librarian, "scores", autospec=True,
-                          side_effect=librarian.Librarian.scores) as scores:
+        with (patch.object(librarian, "IN_SERVICE", True),
+              patch.object(librarian, "_score", wraps=librarian._score) as scores):
             deadline = time.monotonic() + 20
             while True:
                 reranked = (await client.call_tool("brain_context", args)).structured_content
@@ -55,7 +61,9 @@ async def compare(db):
                 await asyncio.sleep(0.15)
             assert scores.call_count >= 1, "MCP did not invoke the deployed model"
             assert len(scores.call_args.args[2]) == len(TURN_TEXTS)
-        with patch.object(librarian_assets, "folder", return_value=db.parent / "missing"):
+        with (patch.object(librarian, "IN_SERVICE", True),
+              patch.object(librarian, "_loaded", {"failed_at": time.monotonic()}),
+              patch.object(librarian_assets, "folder", return_value=db.parent / "missing")):
             absent = (await client.call_tool("brain_context", args)).structured_content
         assert baseline["ids"] == absent["ids"], (baseline["ids"], absent["ids"])
         assert baseline["ids"].index("decoy") < baseline["ids"].index("ko"), baseline["ids"]
@@ -98,7 +106,7 @@ def main():
             try:
                 asyncio.run(compare(root / "fixture.sqlite"))
             finally:
-                librarian._loaded = None
+                librarian._loaded.clear()
                 local_embedder.LocalEmbedder._model = None
 
 

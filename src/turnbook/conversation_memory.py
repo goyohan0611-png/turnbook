@@ -317,6 +317,8 @@ class ConversationMemoryStore:
         CREATE TABLE IF NOT EXISTS store_flags(name TEXT PRIMARY KEY, value TEXT NOT NULL);
         """)
         self._compressible()
+        from turnbook.librarian_units import schema
+        schema(self.db)
         self.closed = False
 
     def _compressible(self):
@@ -761,6 +763,15 @@ class CodexConversationCapture:
         os.replace(temporary, self.state_path)
 
     def scan(self):
+        from turnbook.native_capture import live_core, scan
+        native = live_core()
+        if native is not None:
+            result = scan(self, native)
+            if result is not None:
+                return result
+        return self._scan_python()
+
+    def _scan_python(self):
         offsets = self._load_state()
         purged = self._summaries_purged
         if not purged:                         # once: what older versions stored by mistake

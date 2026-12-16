@@ -1,0 +1,1 @@
+{"codex": "codex exec \"<task>\"", "claude": "claude -p \"<task>\"", "gemini": "gemini -p \"<task>\"", "opencode": "opencode run \"<task>\"", "copilot": "copilot -p \"<task>\""}

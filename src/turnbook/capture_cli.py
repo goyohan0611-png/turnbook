@@ -21,6 +21,19 @@ def _emit(value):
 
 def main(argv=None):
     import sys
+    command = list(argv if argv is not None else sys.argv[1:])
+    if command[-1:] and command[-1] in ("run", "status"):
+        from turnbook import core
+        native = core.binary() if core.enabled() else None
+        if native is not None:
+            import subprocess
+            native_args = [str(native), "--service", command[-1]]
+            for flag, target in (("--state-dir", "--state-dir"), ("--config", "--capture-config")):
+                if flag in command:
+                    index = command.index(flag)
+                    if index + 1 < len(command):
+                        native_args += [target, command[index + 1]]
+            return subprocess.call(native_args)
     if list(argv if argv is not None else sys.argv[1:])[-1:] == ["run"]:
         # the service starts at login, before any app holds a file: the moment a memory from
         # before 0.11 can move to ~/.turnbook (before the paths below are worked out)

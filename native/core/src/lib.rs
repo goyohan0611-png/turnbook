@@ -1,0 +1,53 @@
+//! Turnbook's search core (docs/design/rust.md, stage 2). First piece: the embedder, the same
+//! vectors as src/turnbook/local_embedder.py (same tokenizer.json, same ONNX file, same prefix).
+
+pub mod embed;
+pub mod store;
+pub mod meaning;
+pub mod rerank;
+pub mod text;
+pub mod librarian;
+pub mod librarian_assets;
+pub mod librarian_resident;
+pub mod librarian_units;
+pub mod librarian_tokenizer;
+pub mod librarian_shelving;
+pub mod memory;
+pub mod packet;
+pub mod session;
+pub mod tools;
+pub mod temporal;
+pub mod recall;
+pub mod writes;
+pub mod redact;
+pub mod capture;
+pub mod capture_diff;
+pub mod watchers;
+pub mod capture_files;
+pub mod capture_writer;
+pub mod capture_cache;
+pub mod capture_index;
+pub mod capture_loop;
+
+pub mod sharing_folder;
+pub mod core_wire;
+pub mod sharing_crypto;
+pub mod sharing_records;
+pub mod sharing_native;
+pub mod sharing_pg;
+pub mod sharing_service;
+pub mod projects;
+pub mod hub_tls;
+pub mod installer;
+pub mod runtime;
+pub mod viewer;
+pub mod service;
+pub mod bootstrap;
+pub mod ort_runtime;
+pub mod metadata;
+pub mod code_activity;
+pub mod python_regex;
+pub mod json_compat;
+pub mod packing;
+pub mod autostart;
+pub mod install_bootstrap;

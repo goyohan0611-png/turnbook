@@ -1,0 +1,104 @@
+{
+  "sources": [
+    {
+      "source": "wildchat",
+      "repository": "allenai/WildChat-4.8M",
+      "revision": "c827c6df8fcf008219ffaffa4d1dd77491099367",
+      "parquet_revision": "b8eaa0b5976e076a20bf217a57c6c2005d4c0f5e",
+      "license": "ODC-BY-1.0",
+      "url": "https://huggingface.co/datasets/allenai/WildChat-4.8M",
+      "use": "gold / historical pool meaning relabeling"
+    },
+    {
+      "source": "oasst2",
+      "repository": "OpenAssistant/oasst2",
+      "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+      "parquet_revision": "3dc9131450c55718ebc8dc5d61f570c7e6ed9500",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/datasets/OpenAssistant/oasst2",
+      "use": "gold / historical pool meaning relabeling"
+    },
+    {
+      "source": "taskmaster",
+      "repository": "google-research-datasets/Taskmaster TM-1-2019",
+      "revision": "d92cb6af3005f1dc09c39e75e7daf4a04905e00b",
+      "license": "CC-BY-4.0",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/d92cb6af3005f1dc09c39e75e7daf4a04905e00b/TM-1-2019/README.md",
+      "agent_generated": false,
+      "use": "gold / historical pool meaning relabeling"
+    },
+    {
+      "source": "coding",
+      "repository": "nebius/SWE-rebench-openhands-trajectories",
+      "revision": "35455389ab51bf5e2306bfd436ef72d0f98bf882",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories/raw/35455389ab51bf5e2306bfd436ef72d0f98bf882/README.md",
+      "agent_generated": true,
+      "use": "gold / historical pool meaning relabeling"
+    },
+    {
+      "source": "multiwoz",
+      "repository": "budzianowski/multiwoz",
+      "revision": "fe0c8e65cfcd8462bd33c86e35f21addc84ca82b",
+      "license": "MIT",
+      "url": "https://raw.githubusercontent.com/budzianowski/multiwoz/fe0c8e65cfcd8462bd33c86e35f21addc84ca82b/LICENSE",
+      "use": "human-slot candidates; two-pass meaning checked; whole-dialogue gold reservation"
+    },
+    {
+      "source": "sgd",
+      "repository": "google-research-datasets/dstc8-schema-guided-dialogue",
+      "revision": "e852981ae34990f4358979625854259302feaa78",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/dstc8-schema-guided-dialogue/e852981ae34990f4358979625854259302feaa78/LICENSE.txt",
+      "use": "human-slot candidates; two-pass meaning checked; whole-dialogue gold reservation"
+    },
+    {
+      "source": "wos",
+      "repository": "KLUE-benchmark/KLUE",
+      "revision": "3efd98708a40ff49251fddde35453f8fbb11f536",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://raw.githubusercontent.com/KLUE-benchmark/KLUE/3efd98708a40ff49251fddde35453f8fbb11f536/License.md",
+      "use": "human-slot candidates; two-pass meaning checked; whole-dialogue gold reservation"
+    }
+  ],
+  "korean_dialogue_survey": [
+    {
+      "source": "DKTC",
+      "url": "https://github.com/tunib-ai/DKTC",
+      "license": "CC-BY-NC-SA-4.0",
+      "revision": "03be25e47b7b44b0b7d3a84c6710004d2c6f90d3",
+      "origin": "human crowdsourced dialogues",
+      "research_use": "noncommercial research allowed with attribution/share-alike",
+      "status": "조사만 수행하고 사용하지 않음; 화자 출처 확인이 필요하며 일반 test 대화에 AI Hub 계보 가능성 있음"
+    },
+    {
+      "source": "songys/Chatbot_data",
+      "url": "https://github.com/songys/Chatbot_data",
+      "license": "MIT",
+      "origin": "author states artificial single-turn Q/A",
+      "status": "제외: 인공 작성 자료이며 시간 순서가 있는 다중 턴 출처가 없음"
+    },
+    {
+      "source": "junelee/sharegpt_deepl_ko",
+      "url": "https://huggingface.co/datasets/junelee/sharegpt_deepl_ko",
+      "license": "CC-BY-2.0-KR claimed in project; upstream provenance not independently licensed here",
+      "origin": "DeepL translation of ShareGPT",
+      "status": "제외: 기계 번역이며 실제 한국어 원문 대화가 아님"
+    },
+    {
+      "source": "jihyoung/ConversationChronicles",
+      "url": "https://huggingface.co/datasets/jihyoung/ConversationChronicles",
+      "license": "CC-BY-4.0",
+      "origin": "generated English dialogues",
+      "status": "제외: 생성된 영어 대화이며 실제 한국어 대화가 아님"
+    },
+    {
+      "source": "AI Hub 71678 / 71674",
+      "url": "https://www.aihub.or.kr/",
+      "license": "AI Hub approved local use terms",
+      "origin": "authorized local source",
+      "status": "로컬 rule-labeled만 사용; 외부 전송 및 공개 gold 보충에 사용하지 않음"
+    }
+  ],
+  "raw_text_included": false
+}

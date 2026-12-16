@@ -1,0 +1,46 @@
+{
+  "status": "DRAFT_SOURCES_PREPARED_NOT_EXECUTED",
+  "windows_production_policy": {
+    "constructor": "Scope::new",
+    "result": "Unsupported(windows_atomic_scope_unproven) before any scope filesystem access",
+    "wire_result": "sharing_read_scope_unavailable; Python discards capability and sends no plan request",
+    "override": "none: no IPC/config/env switch; with_probe is trusted in-process candidate fixture constructor only",
+    "candidate_check": "FILE_READ_ATTRIBUTES metadata handle; OPEN_REPARSE_POINT; FileAttributeTagInfo + known NTFS/ReFS + FileIdInfo volume u64/file-id byte[16]; both startup handles retained; fresh current-name handle compared",
+    "limits": "Same object at query time only. Win32 path opening does not prove atomic ancestry containment or exclude ABA/parent reparse substitution. Production disabled even if candidate checks succeed."
+  },
+  "shared_product_seam": "native/core/src/core_wire.rs serve/serve_with_sender/dispatch; production turnbook-brain.rs and model-free example both call it",
+  "runnable_sources": [
+    "native/core/examples/sharing_folder_service.rs",
+    "native/core/examples/sharing_folder_races.rs",
+    "research/rust_sharing_folder_service_check.py",
+    "tests/test_sharing_folder.py"
+  ],
+  "substitutions": {
+    "DB": "existing cloned fixture database inside throwaway profile",
+    "ROOT": "startup-authorized shared folder, not a request-authorized root",
+    "OTHER_DB": "a different existing SQLite fixture",
+    "OTHER_ROOT": "a different existing folder inside throwaway profile"
+  },
+  "cases": [
+    {"name":"other-store","op":"sharing_folder_support","db":"OTHER_DB","root":"ROOT","error":"other_store"},
+    {"name":"other-folder","op":"sharing_folder_support","db":"DB","root":"OTHER_ROOT","error":"other_folder"},
+    {"name":"missing-scope","startup_root":null,"op":"sharing_folder_support","error":"sharing_read_scope_unavailable"},
+    {"name":"parent-traversal","source":"../outside.jsonl","error":"invalid_source"},
+    {"name":"windows-absolute","source":"C:\\outside.jsonl","error":"invalid_source"},
+    {"name":"unix-absolute","source":"/outside.jsonl","error":"invalid_source"},
+    {"name":"alternate-stream","source":"a.jsonl:secret","error":"invalid_source"},
+    {"name":"wrong-extension","source":"config.json","error":"invalid_source"},
+    {"name":"symlink-leaf","setup":"leaf link to OTHER_ROOT/outside.jsonl","expected":"whole Python fallback, no Rust content read"},
+    {"name":"junction-log","setup":"log directory junction to OTHER_ROOT","expected":"scope unavailable or whole Python fallback"},
+    {"name":"bad-hmac","setup":"connect live endpoint with wrong user token","expected":"connection closed before handle/Scope::answer"},
+    {"name":"mutex-independence","setup":"test server holds Brain mutex; authenticate and issue folder plan","expected":"plan completes while Brain mutex stays held"},
+    {"name":"read-only","setup":"tree+DB/config hashes before and after repeated plan","expected":"identical files and SQLite rows"},
+    {"name":"windows-root-rename-recreate-retain","source":"sharing_folder_races.rs windows-volume-file-id-rename-recreate-retain-root","setup":"retain metadata handle; rename original root; recreate identical logical root/log/leaf names","expected":"held ID unchanged; moved path matches held; recreated name has different volume/file pair; same_named_object rejects"},
+    {"name":"windows-log-rename-recreate-retain","source":"sharing_folder_races.rs windows-volume-file-id-rename-recreate-retain-log","setup":"retain startup log handle across rename/recreate","expected":"new-name object rejected while original handle remains valid"},
+    {"name":"windows-same-length-leaf-replacement","source":"sharing_folder_races.rs windows-volume-file-id-rename-recreate-retain-leaf","setup":"original and replacement both 9 bytes, original handle still held","expected":"identity mismatch independent of path or byte length"},
+    {"name":"windows-unknown-identity-filesystem","source":"sharing_folder.rs windows_identity::tests::unknown_identity_and_filesystem_fail_closed","setup":"shared candidate validator sees zero/unknown ID or unsupported filesystem; same ID on another volume; high byte differs","expected":"unknown refused; volume and all 128 ID bits participate"},
+    {"name":"windows-production-disabled-live-fallback","source":"rust_sharing_folder_service_check.py windows_policy_fallback","setup":"actual shared HMAC/router + core constructor policy, held normal mutex, real adapter","expected":"support/plan refused, whole original Python called once, adapter sends support only, no cursor/log/opener effects"}
+  ],
+  "skip_contract": "No live execution yet. Future Windows API/FS/metadata-permission precondition failure emits skipped with concrete error; rename winerror 5/32 means mutation never happened, not identity proof. Missing symlink privilege 1314/permission denial is setup skip. Production-positive planner tests skip with explicit policy reason; do not count Python fallback as Rust parity. Unexpected errors/assertions fail.",
+  "remaining": "Sources exist, none compiled or executed. Candidate object identity is not atomic scope authority. Production Windows native path is fail-closed; Unix positive parity and Windows policy/identity fixtures are distinct gates. No linearizable race guarantee after final anchor/version checks."
+}

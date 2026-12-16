@@ -1,0 +1,74 @@
+{
+ "args": {
+  "cmd": "train",
+  "name": "final128",
+  "prep": "r4b",
+  "maxlen": 128,
+  "epochs": 3,
+  "batch": 8,
+  "freeze": 9,
+  "encoder_lr": 1e-05,
+  "head_lr": 5e-05,
+  "seed": 5,
+  "keep_recall": 2,
+  "extra": true,
+  "steps": 0
+ },
+ "examples": {
+  "related": 14612,
+  "supersedes": 7769,
+  "throwaway": 5859
+ },
+ "pos_weight": {
+  "related": 0.8808083408418071,
+  "supersedes": 5.0,
+  "throwaway": 5.0
+ },
+ "checks": [
+  {
+   "step": 1993,
+   "epoch": 1,
+   "loss": 1.4972820475891913,
+   "save_auc": 0.7777431664519923,
+   "recall_at_1": 0.7058823529411765,
+   "dev_score": 0.7674773359504472,
+   "minutes": 44.03073333333335
+  },
+  {
+   "step": 3986,
+   "epoch": 1,
+   "loss": 0.7670431432953947,
+   "save_auc": 0.8273758609890813,
+   "recall_at_1": 0.7205882352941176,
+   "dev_score": 0.8121204858898008,
+   "minutes": 45.661716666666656
+  },
+  {
+   "step": 5979,
+   "epoch": 2,
+   "loss": 0.6904695375860277,
+   "save_auc": 0.8139331900575986,
+   "recall_at_1": 0.7205882352941176,
+   "dev_score": 0.8005981965199584,
+   "minutes": 114.74323333333332
+  },
+  {
+   "step": 7972,
+   "epoch": 2,
+   "loss": 0.6286768099549016,
+   "save_auc": 0.8265614139452943,
+   "recall_at_1": 0.7647058823529411,
+   "dev_score": 0.817724909432101,
+   "minutes": 76.31719999999999
+  }
+ ],
+ "best": {
+  "step": 7972,
+  "epoch": 2,
+  "loss": 0.6286768099549016,
+  "save_auc": 0.8265614139452943,
+  "recall_at_1": 0.7647058823529411,
+  "dev_score": 0.817724909432101,
+  "minutes": 76.31719999999999
+ }
+}

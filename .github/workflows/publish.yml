@@ -7,7 +7,50 @@ on:
     tags: ["v*"]
 
 jobs:
+  # the native parts (docs/design/rust.md) per platform: the fronts (native/), static on Linux
+  # (musl), and the core (native/core, turnbook-brain), which loads onnxruntime at run time and
+  # so is a glibc build on Linux (Ubuntu 22.04: glibc 2.35, the wheel's tag)
+  native:
+    strategy:
+      matrix:
+        include:
+          - {os: windows-latest, target: x86_64-pc-windows-msvc, core: x86_64-pc-windows-msvc,
+             tag: win_amd64}
+          - {os: macos-latest, target: aarch64-apple-darwin, core: aarch64-apple-darwin,
+             tag: macosx_11_0_arm64}
+          - {os: macos-latest, target: x86_64-apple-darwin, core: x86_64-apple-darwin,
+             tag: macosx_10_12_x86_64}
+          - {os: ubuntu-22.04, target: x86_64-unknown-linux-musl, core: x86_64-unknown-linux-gnu,
+             tag: manylinux_2_35_x86_64}
+          - {os: ubuntu-22.04-arm, target: aarch64-unknown-linux-musl,
+             core: aarch64-unknown-linux-gnu, tag: manylinux_2_35_aarch64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }},${{ matrix.core }}
+      - name: musl linker
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p dist-bin
+          (cd native && cargo build --release --target ${{ matrix.target }})
+          cp native/target/${{ matrix.target }}/release/turnbook-mcp* native/target/${{ matrix.target }}/release/turnbook-hook* dist-bin/
+          # SQLite compiled in (the C compiler is there on every runner)
+          (cd native/core && cargo build --release --features bundled --bin turnbook-brain --bin turnbook-hub --bin turnbook-install --bin turnbook-uninstall --bin turnbook-view --target ${{ matrix.core }} -j1)
+          cp native/core/target/${{ matrix.core }}/release/turnbook-brain* native/core/target/${{ matrix.core }}/release/turnbook-hub* native/core/target/${{ matrix.core }}/release/turnbook-install* native/core/target/${{ matrix.core }}/release/turnbook-uninstall* native/core/target/${{ matrix.core }}/release/turnbook-view* dist-bin/
+          rm -f dist-bin/*.d dist-bin/*.pdb
+          echo "${{ matrix.tag }}" > dist-bin/TAG
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: dist-bin/
+
   publish:
+    needs: native
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -23,8 +66,24 @@ jobs:
           TAG=${GITHUB_REF#refs/tags/v}
           grep -q "^version = \"$TAG\"" pyproject.toml
           python -c "import json,sys; d=json.load(open('server.json')); sys.exit(not (d['version']=='$TAG'==d['packages'][0]['version']))"
+      - uses: actions/download-artifact@v4
+        with:
+          path: bins
       - name: Build
-        run: python -m pip install build && python -m build
+        # the sdist and a pure wheel (any other platform: the Python fronts, as before), then one
+        # wheel per platform with its binaries in turnbook/bin/ (pip picks the closest)
+        run: |
+          python -m pip install build wheel
+          python -m build
+          for dir in bins/bin-*; do
+            rm -rf src/turnbook/bin build && mkdir -p src/turnbook/bin
+            cp "$dir"/turnbook-* src/turnbook/bin/ && chmod +x src/turnbook/bin/*
+            python -m build --wheel --outdir "wheel-$(basename $dir)"
+            python -m wheel tags --python-tag py3 --abi-tag none --platform-tag "$(cat $dir/TAG)" --remove "wheel-$(basename $dir)"/*.whl
+            mv "wheel-$(basename $dir)"/*.whl dist/
+          done
+          rm -rf src/turnbook/bin
+          ls -l dist
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
       - name: Wait until PyPI serves the release

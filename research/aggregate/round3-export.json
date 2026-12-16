@@ -1,0 +1,39 @@
+{
+  "complete": true,
+  "selected_epoch": 2,
+  "parity_inputs": "two recall and two save pairs, synthetic dev only",
+  "model_path": "research\\runs\\librarian-units-round3-20261109\\weights\\onnx\\model.int8.onnx",
+  "sentencepiece_path": "research\\runs\\librarian-units-round3-20261109\\weights\\onnx\\sentencepiece.bpe.model",
+  "output_name": "logits",
+  "output_schema": {
+    "0": "recall_relevant",
+    "1": "newer_value",
+    "2": "same_task",
+    "3": "throwaway",
+    "4": "unrelated"
+  },
+  "max_tokens_including_specials": 128,
+  "recall_top": 10,
+  "prepared_tokens": {
+    "recall_unit": 96,
+    "save_each_unit": 62
+  },
+  "train_log_sha256": "8b8ae6db8ee453427ab6f2070f9968bb065db7f6d1eb6a2210fc4338d3ee365d",
+  "threads": 2,
+  "published": false,
+  "model_sha256": "a282128fa064b4726cf2257c1b2ce8d0c97a375b958de4de6ddc6737c460d628",
+  "model_bytes": 118215937,
+  "sentencepiece_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+  "parity": {
+    "model.onnx": {
+      "max_abs_logits_difference": 1.9073486328125e-06,
+      "recall_order_equal": true,
+      "save_argmax_equal": true
+    },
+    "model.int8.onnx": {
+      "max_abs_logits_difference": 3.3118607997894287,
+      "recall_order_equal": false,
+      "save_argmax_equal": false
+    }
+  }
+}

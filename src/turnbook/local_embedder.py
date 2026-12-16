@@ -169,6 +169,8 @@ def _beside(graph, data) -> str:
             target.unlink(missing_ok=True)
             try:
                 os.link(source, target)
+            except FileExistsError:
+                pass            # another thread or process made it a moment ago: the same file
             except OSError:
                 shutil.copyfile(source, target)
     return str(folder / name)
@@ -199,6 +201,9 @@ class LocalEmbedder:
     # it; benchmarks and tests run at full speed.
     PACE = False
     CHUNK = 32
+    # The Rust core (turnbook.core), set by the capture service with "core": true: its model
+    # encodes, this process loads none. Unreachable: this process's own model, as before.
+    CORE = None
     _backlog = threading.Lock()
     _loaded = threading.Event()
     _loading = threading.Lock()
@@ -238,7 +243,8 @@ class LocalEmbedder:
     def ready(self, timeout) -> bool:
         """Whether the model is loaded, waiting at most `timeout` seconds. The first call starts
         loading it in the background, so a later question finds it ready."""
-        if LocalEmbedder._model is not None or _service.connected(self.model_name):
+        if (LocalEmbedder._model is not None or _service.connected(self.model_name)
+                or (LocalEmbedder.CORE is not None and LocalEmbedder.CORE.alive())):
             return True
         if _service.holding():
             return False                  # the restarted service lends its model in a moment
@@ -284,6 +290,14 @@ class LocalEmbedder:
         threads at once (one chunk held a question 5 s on CI)."""
         if not texts:
             return []
+        if LocalEmbedder.CORE is not None and LocalEmbedder.CORE.alive():
+            try:
+                # the core runs one encode at a time: a backlog goes in fours, so a question
+                # waits for four texts at most, not a 32-text chunk
+                return [v for at in range(0, len(texts), 4)
+                        for v in LocalEmbedder.CORE.embed(texts[at:at + 4], query=query)]
+            except Exception:
+                pass                          # the core failed this once: our own model
         with LocalEmbedder._lock:
             self._load()
         return self._encode(texts, query) if query else self._encode(texts)
@@ -406,6 +420,7 @@ class _Service:
                 self.hold_until = time.monotonic() + self.HOLD
             raise LookupError("the service runs another model")
         self.local.asks = bool(info.get("asks"))
+        self.local.ranks = bool(info.get("ranks"))     # an older service would hang up on it
         return Client(("127.0.0.1", info["port"]), authkey=bytes.fromhex(info["key"]))
 
     def connected(self, model) -> bool:
@@ -442,6 +457,26 @@ class _Service:
             except Exception:
                 pass
             self.local.conn, self.retry_at = None, time.monotonic() + self.RETRY
+            return None
+
+    RANK_WAIT = 3.0       # the librarian's answer, or the search's own order
+
+    def rank(self, question, texts):
+        """The service librarian's scores for texts (turnbook.librarian); None: none."""
+        if not self.connected(LOCAL_MODEL) or not getattr(self.local, "ranks", False):
+            return None
+        conn = self.local.conn
+        try:
+            conn.send(("rank", question, texts))
+            if not conn.poll(self.RANK_WAIT):
+                raise TimeoutError("the librarian is slow")
+            return conn.recv()
+        except Exception:     # a late answer would be read as the next request's: start over
+            try:
+                conn.close()
+            except Exception:
+                pass
+            self.local.conn = None
             return None
 
 
@@ -491,8 +526,12 @@ def serve(embedder, context=None) -> None:
                    encoding="utf-8") as handle:
         handle.write(json.dumps({"port": listener.address[1], "key": key.hex(),
                                  "model": embedder.model_name, "pid": os.getpid(),
-                                 "asks": True, "context": context is not None}))
+                                 "asks": True, "ranks": True,
+                                 "context": context is not None}))
     os.replace(temporary, path)
+    from turnbook import librarian
+    librarian.IN_SERVICE = True               # this process holds the one librarian
+    # The librarian loads on first use and releases its resident session after idle.
 
     def answer(conn):
         with conn:
@@ -508,11 +547,25 @@ def serve(embedder, context=None) -> None:
                     return
                 if (context is not None and isinstance(texts, tuple) and len(texts) == 2
                         and texts[0] == "context" and isinstance(texts[1], str)):
+                    from turnbook.inject import SERVICE_WAIT
+                    librarian.answer_by(SERVICE_WAIT)  # the hook waits this long, no longer
                     try:
                         conn.send(context(texts[1]))
                     except (EOFError, OSError):
                         return
                     except Exception:              # the hook falls back to its own search
+                        conn.send(None)
+                    finally:
+                        librarian._request.until = None
+                    continue
+                if (isinstance(texts, tuple) and len(texts) == 3 and texts[0] == "rank"
+                        and isinstance(texts[1], str) and isinstance(texts[2], list)
+                        and all(isinstance(t, str) for t in texts[2])):
+                    try:
+                        conn.send(librarian.scores_here(texts[1], texts[2]))
+                    except (EOFError, OSError):
+                        return
+                    except Exception:              # the search's own order
                         conn.send(None)
                     continue
                 ask = isinstance(texts, tuple) and len(texts) == 2 and texts[0] == "ask"

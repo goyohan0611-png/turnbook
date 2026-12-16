@@ -1,0 +1,16 @@
+{
+  "id": "librarian-round3",
+  "release_url": "https://github.com/goyohan0611-png/turnbook/releases/download/librarian-round3",
+  "files": [
+    {
+      "name": "model.int8.onnx",
+      "size": 118215937,
+      "sha256": "a282128fa064b4726cf2257c1b2ce8d0c97a375b958de4de6ddc6737c460d628"
+    },
+    {
+      "name": "sentencepiece.bpe.model",
+      "size": 5069051,
+      "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+[package]
+name = "turnbook-core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Turnbook's search and store core in Rust (docs/design/rust.md, stage 2)"
+
+[dependencies]
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["load-dynamic", "ndarray"] }
+ndarray = "0.16"
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+rusqlite = "0.37"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+half = "2"
+sha2 = "0.10"
+hex = "0.4"
+caseless = "0.2"
+unicode-normalization = "0.1"
+hmac = "0.12"
+unicode-general-category = "1"
+getrandom = "0.2"
+regex = "1"
+fancy-regex = "0.14"
+rustpython-parser = { version = "0.4", default-features = false, features = ["num-bigint"] }
+encoding_rs = "0.8"
+libloading = "0.8"
+sentencepiece-rs = "=0.2.2"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc", "block-padding"] }
+base64 = "0.22"
+hkdf = "0.12"
+fs2 = "0.4"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[features]
+# CI and releases compile SQLite in (needs a C compiler); without it, the system's sqlite3
+# library is linked (here: Python's DLLs/sqlite3.dll through SQLITE3_LIB_DIR)
+bundled = ["rusqlite/bundled", "flate2/zlib"]

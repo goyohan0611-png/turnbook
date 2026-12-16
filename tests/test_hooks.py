@@ -129,11 +129,13 @@ class HookTests(unittest.TestCase):
         string; and apps start them in the user's project, where a turnbook.py shadowed us."""
         python = r"C:\Users\Jane Doe\py\python.exe"
         with mock.patch.object(install.sys, "executable", python), \
+                mock.patch.object(install, "native", return_value=None), \
                 mock.patch.object(install.os, "name", "nt"):
             self.assertEqual(install._hook_command("gemini-cli", "BeforeAgent"),
                              f"& '{python}' -m turnbook.hook gemini-cli BeforeAgent")
         # single quotes: in double quotes PowerShell expanded "$Doe" and ran "$(...)"
         with mock.patch.object(install.sys, "executable", r"C:\Users\O'Neil $(calc)\python.exe"), \
+                mock.patch.object(install, "native", return_value=None), \
                 mock.patch.object(install.os, "name", "nt"):
             self.assertTrue(install._hook_command("gemini-cli", "BeforeAgent").startswith(
                 r"& 'C:\Users\O''Neil $(calc)\python.exe' "))
