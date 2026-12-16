@@ -154,6 +154,17 @@ fn installer_hook(event_name: &str) -> bool {
 /// The answer for one request within what is left of DEADLINE: the Rust core's when it runs
 /// ("core": true) and serves this store, else the capture service's.
 fn ask(request: Value, began: Instant) -> Option<String> {
+    let left = DEADLINE.checked_sub(began.elapsed())?;
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::Builder::new().name("hook-memory".into()).spawn(move || {
+        let _ = send.send(ask_service(request, began));
+    }).ok()?;
+    // Bound the whole exchange, including authentication and Windows socket
+    // timeout granularity. The optional worker cannot hold up this hook process.
+    receive.recv_timeout(left).ok().flatten()
+}
+
+fn ask_service(request: Value, began: Instant) -> Option<String> {
     for file in ["core.json", "brain.json"] {
         let Some(left) = DEADLINE.checked_sub(began.elapsed()) else { return None };
         let Ok(mut brain) = Brain::connect_to(file, Duration::from_millis(300).min(left)) else {
