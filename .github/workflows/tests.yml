@@ -30,7 +30,7 @@ jobs:
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
-      TURNBOOK_RUNTIME: ${{ runner.temp }}/turnbook-ci-runtime
+      TURNBOOK_RUNTIME: ${{ github.workspace }}/.ci-runtime
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,14 +46,14 @@ jobs:
       - uses: actions/cache/restore@v4
         id: runtime-cache
         with:
-          path: ${{ runner.temp }}/turnbook-ci-runtime
+          path: ${{ github.workspace }}/.ci-runtime
           key: postgres-${{ runner.os }}-${{ runner.arch }}-16.14.0
       - name: Prepare checksum-pinned PostgreSQL runtime
         run: python -c "from turnbook.sharing import postgres_bin; print(postgres_bin())"
       - uses: actions/cache/save@v4
         if: steps.runtime-cache.outputs.cache-hit != 'true'
         with:
-          path: ${{ runner.temp }}/turnbook-ci-runtime
+          path: ${{ github.workspace }}/.ci-runtime
           key: postgres-${{ runner.os }}-${{ runner.arch }}-16.14.0
       - name: Unit tests
         run: python -m pytest tests -q
